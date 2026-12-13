@@ -5,6 +5,7 @@
 | Statut         | **Validée le 2026-12-13** |
 | Suivi          | Sans Multica : design dans Claude Design, puis découpage en tâches par un agent (§13) |
 | Application    | `apps/menus/` |
+| Design         | `docs/menus/menus-design/DESIGN.md` (référence visuelle ; brief : `docs/menus/design-brief.md`) |
 | Auteur, valideur | Claude / Noah |
 
 ## 1. Contexte
@@ -70,7 +71,8 @@ téléphone**.
 - `title` : 1 à 120 caractères, unique sans tenir compte de la casse ni des accents.
 - `servings` : nombre de portions de base, entier de 1 à 50, **obligatoire**. C'est la
   référence pour tout recalcul.
-- `photo` : facultative, une seule.
+- `photo` : facultative, une seule, **au format 4:3** (recadrée à l'envoi). Pour la
+  recadrer autrement, on la remplace : l'original n'est pas conservé.
 - `ingredients` : liste ordonnée de lignes, de 0 à 60.
 - `steps` : liste ordonnée d'étapes, de 0 à 40, chacune de 1 à 2 000 caractères, affichée
   numérotée.
@@ -157,9 +159,15 @@ vers Rappels. Seul le bouton « Nouvelle liste » la vide.
 Mobile d'abord, utilisable sur ordinateur. Thème clair et sombre selon le système. Style
 propre à l'app (aucun style partagé avec `habits`).
 
+La **référence visuelle** est `docs/menus/menus-design/DESIGN.md` : tokens, composants,
+maquettes de chaque écran et de chaque état. Cette section décrit le comportement. En cas
+d'écart sur la mise en page ou les textes, le design fait foi. Sur le comportement, c'est la
+spec.
+
 ### Navigation
-Une barre en bas de l'écran avec trois onglets : **Recettes**, **Courses** (avec une
-pastille du nombre de recettes sélectionnées) et **Ingrédients**.
+Trois onglets : **Recettes**, **Courses** (avec une pastille du nombre de recettes
+sélectionnées) et **Ingrédients**. Sur téléphone, ils sont dans une barre en bas de l'écran.
+Sur ordinateur, ils passent dans une barre en haut (conteneur de 1 240 px au maximum).
 
 ### Recettes (`/`)
 - Une grille de cartes : photo, ou à défaut une couleur dérivée du titre et son initiale,
@@ -181,14 +189,23 @@ pastille du nombre de recettes sélectionnées) et **Ingrédients**.
 - Ingrédients avec leurs quantités recalculées par le serveur et leur note. Les
   ingrédients « placard » sont regroupés sous « Épices et placard ».
 - Étapes numérotées, puis les macros par portion si elles sont renseignées.
-- Actions : « Modifier », « Ajouter à la liste de courses » (avec les portions affichées),
-  « Supprimer » (avec confirmation).
+- Actions : « Modifier », « Supprimer » (avec confirmation), et un bouton de sélection
+  fixe en bas, à trois états :
+  - « Ajouter à la liste · N portions » si la recette n'est pas dans la sélection ;
+  - « Dans la liste · N portions ✓ » si elle y est avec les portions affichées. Un toucher
+    la retire de la sélection ;
+  - « Mettre à jour · N portions » si elle y est avec un autre nombre de portions. Un
+    toucher enregistre les portions affichées.
+- Sur ordinateur, la fiche passe sur deux colonnes (photo et actions à gauche, contenu à
+  droite) au-delà d'environ 1 000 px.
 
 ### Formulaire recette (`/recipes/new`, `/recipes/{id}/edit`)
 - Photo :
   - « Prendre ou choisir une photo » (`<input type="file" accept="image/*">` : sur iPhone,
     ce champ propose déjà l'appareil photo) ;
-  - « Retirer la photo ».
+  - après le choix du fichier, un **écran de recadrage** : cadre fixe 4:3, déplacement au
+    doigt, zoom au pincement ou avec un curseur, puis « Valider » ou « Annuler » ;
+  - « Remplacer la photo » (relance le choix et le recadrage) et « Retirer la photo ».
 - Titre, portions, étiquettes (autocomplétion parmi celles qui existent, création en tapant
   Entrée).
 - Lignes d'ingrédients :
@@ -216,10 +233,11 @@ pastille du nombre de recettes sélectionnées) et **Ingrédients**.
 - Si rien n'est coché, les deux boutons d'envoi sont désactivés.
 
 ### Ingrédients (`/ingredients`)
-- Liste alphabétique avec, pour chaque ingrédient, le nombre de recettes qui l'utilisent et
-  une bascule « placard ».
-- Toucher le nom permet de le renommer. « Supprimer » n'est proposé que si aucune recette
-  ne l'utilise.
+- Liste alphabétique avec, pour chaque ingrédient, le nombre de recettes qui l'utilisent.
+  Un champ de recherche est en haut.
+- Un ingrédient utilisé a une bascule « placard ». Un ingrédient utilisé par aucune recette
+  a seulement « Supprimer » à la place.
+- Toucher le nom permet de le renommer.
 
 ### Connexion (`/login`)
 Un champ mot de passe, comme `habits`.
@@ -249,20 +267,30 @@ Raccourci ne s'ouvre pas.
 ### Non fonctionnelles
 - **NF1** — Sécurité reprise de `habits` : mot de passe unique en bcrypt, sessions de
   30 jours en base, vérification `Origin` des requêtes qui modifient des données, CSP sans
-  style ni script en ligne, limitation du débit en mémoire (connexion et écritures). Le code
+  style ni script en ligne, limitation du débit en mémoire (connexion et écritures). La
+  police (Bricolage Grotesque, `woff2`, licence OFL) est hébergée par l'app et embarquée
+  dans le binaire : `font-src 'self'`, aucune requête vers un service tiers. Le code
   copié porte l'en-tête qui rappelle de reporter les correctifs de sécurité dans les autres
   copies.
 - **NF2** — Toute règle métier (validation, calcul des quantités, texte exporté) est en Go.
   Le front affiche ce que renvoie l'API et ne refait aucun calcul.
 - **NF3** — Photos :
-  - réduites dans le navigateur à 1 600 px avant l'envoi ;
-  - côté serveur, JPEG ou PNG acceptés, 10 Mo et 6 000 px au maximum en entrée ;
+  - **recadrées en 4:3 dans le navigateur** avec `react-easy-crop`, puis réduites à
+    1 600 × 1 200 px au maximum et envoyées en JPEG ;
+  - l'orientation EXIF est appliquée par le navigateur avant le recadrage, pour qu'une photo
+    prise en portrait sur iPhone ne soit pas tournée ;
+  - côté serveur, JPEG ou PNG acceptés, 10 Mo et 6 000 px au maximum en entrée. Une image
+    qui n'est pas en 4:3 (tolérance de 1 %) est **recadrée au centre** en 4:3 par sécurité ;
   - ré-encodées en JPEG qualité 85, ce qui retire les données EXIF dont la position GPS,
-    en **deux tailles** : 1 600 px (fiche) et 480 px (cartes) ;
+    en **deux tailles** : 1 600 × 1 200 px au maximum (fiche, 4:3) et 480 × 480 px (cartes,
+    carré recadré au centre de l'image 4:3) ;
   - stockées en `bytea` (code repris de `apps/home/internal/images`) ;
   - servies avec `Cache-Control: private, max-age=31536000, immutable` (l'identifiant change
     à chaque nouvelle photo).
 - **NF4** — Corps JSON limité à 64 Ko.
+- **NF7** — Dépendance front ajoutée : **`react-easy-crop`** (environ 10 Ko, sans dépendance),
+  validée le 2026-12-13. Elle gère le déplacement et le pincement tactiles, qui seraient
+  longs et délicats à écrire à la main.
 - **NF5** — Ajouter une recette à la sélection ou changer ses portions renvoie la liste
   recalculée en moins de 200 ms côté serveur, pour 10 recettes sélectionnées.
 - **NF6** — Utilisable sur un écran de 360 px de large, au clavier, avec des libellés
@@ -396,6 +424,10 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
 - **CA4** (F2, NF3) — Envoyer une photo JPEG de 4 000 px portant des données GPS EXIF :
   la photo servie fait 1 600 px, la carte 480 px, et aucune des deux ne contient de
   données EXIF. Un fichier de 11 Mo renvoie `413`, un GIF `415`.
+- **CA4b** (F2, NF3) — Choisir une photo prise en portrait sur iPhone ouvre le recadrage
+  dans le bon sens. Après validation, la fiche affiche exactement la zone cadrée en 4:3 et
+  la carte son centre en carré. Envoyer directement à l'API une image de 1 000 × 1 000 px
+  donne une photo de 1 000 × 750 px recadrée au centre.
 - **CA5** (F2) — Remplacer la photo d'une recette supprime l'ancienne de `photos`. Une photo
   envoyée puis abandonnée (formulaire non enregistré) est supprimée par la purge au-delà
   de 24 h.
@@ -465,6 +497,19 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
 - Arrondis : pièces à l'entier supérieur, masse et volume à 5 près, cuillères et pincées
   au demi.
 - Limites : photo de 10 Mo, JSON de 64 Ko, limitation du débit en mémoire.
+- Recadrage à l'envoi, au format unique 4:3, avec `react-easy-crop` ; carte en carré
+  recadré au centre ; pas de conservation de l'original (recadrer = remplacer la photo).
+
+### Prises à la relecture du design (2026-12-13)
+- Le recadrage n'a pas de maquette. Il est décrit dans `DESIGN.md` (§ 5 bis) avec les
+  tokens existants.
+- Le champ photo n'a pas d'attribut `capture`, pour garder le choix entre l'appareil photo
+  et la photothèque.
+- La police Bricolage Grotesque est hébergée par l'app, et non chargée depuis Google Fonts.
+- Un ingrédient utilisé par aucune recette n'a pas de bascule « placard », seulement
+  « Supprimer ».
+- Sur ordinateur, les onglets sont en haut et la fiche est sur deux colonnes.
+- Le bouton de sélection de la fiche a trois états (ajouter, dans la liste, mettre à jour).
 
 ### Prises à la rédaction (validées le 2026-12-13)
 - Deux tailles de photo stockées (1 600 px et 480 px) pour que la grille reste légère.
@@ -483,8 +528,9 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
 
 Cette app **ne passe pas par Multica**. Le parcours prévu est le suivant :
 
-1. **Design** : maquettes des écrans du §5 dans Claude Design, à partir de cette spec. Elles
-   fixent le style de l'app (couleurs, typographie, composants), que la spec laisse libre.
+1. **Design** : fait le 2026-12-13 dans Claude Design, à partir de
+   `docs/menus/design-brief.md`. Le résultat est dans `docs/menus/menus-design/`
+   (`DESIGN.md` d'abord). Il a été confronté à la spec, et les écarts sont tranchés (§12).
 2. **Découpage** : un agent reçoit cette spec et le design, puis produit la liste des tâches.
    Le tableau ci-dessous est un **point de départ** qu'il peut ajuster au vu du design.
    Chaque tâche reste une branche et une PR (`feat/menus-<sujet>`).
@@ -496,10 +542,10 @@ v1 complète.
 
 | # | Étape | Ticket | Exigences | Dépend de | Type |
 |---|-------|--------|-----------|-----------|------|
-| T1 | 1 | Socle : squelette Go + SPA React embarquée, migrations, `/healthz` `/readyz` `/version`, connexion et sessions, Origin, CSP, limitation du débit, Makefile, Compose, Dockerfile, job CI | NF1, NF4, CA14 | — | dev |
+| T1 | 1 | Socle : squelette Go + SPA React embarquée (tokens de `DESIGN.md`, police hébergée, TabBar), migrations, `/healthz` `/readyz` `/version`, connexion et sessions, Origin, CSP, limitation du débit, Makefile, Compose, Dockerfile, job CI | NF1, NF4, CA14 | — | dev |
 | T2 | 2 | Infra : manifests Kustomize, base `menus` et son mot de passe, secret SOPS, bloc Flux, CI | — | T1 | infra |
 | T3 | 2 | Recettes et catalogue d'ingrédients : migration, API CRUD, formulaire (lignes, étapes, étiquettes, macros), fiche, page Ingrédients, golden files | F1, F3, CA1, CA2, CA6, CA15 | T1 | dev |
-| T4 | 3 | Photos : envoi, réduction dans le navigateur, double taille, purge des orphelines, affichage | F2, NF3, CA4, CA5 | T3 | dev |
+| T4 | 3 | Photos : choix, recadrage 4:3 (`react-easy-crop`), réduction dans le navigateur, recadrage de sécurité et double taille côté serveur, purge des orphelines, affichage | F2, NF3, NF7, CA4, CA4b, CA5 | T3 | dev |
 | T5 | 3 | Liste des recettes : grille, recherche, filtre par étiquettes | F4, CA7 | T3 | dev |
 | T6 | 3 | Calcul des quantités (fonctions pures + tests) et sélecteur de portions sur la fiche | F5, CA8, CA10 | T3 | dev |
 | T7 | 4 | Liste de courses : sélection côté serveur, page Courses, boutons « + » des cartes, barre de sélection, articles libres, choix, « Nouvelle liste » | F6, F7, CA3, CA9, CA11, CA12, NF5 | T5, T6 | dev |
