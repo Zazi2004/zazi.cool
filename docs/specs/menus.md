@@ -520,9 +520,11 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
   (`GET /api/recipes/{id}?servings=N`) et non par le front (NF2).
 
 ### Ouvertes
-- [ ] **D1** — Unités supplémentaires (gousse, botte, tranche, boîte, sachet) ?
-  **Proposition :** non en v1 : « pièce » et la note suffisent (Ail, 2 pièces, note « gousses »).
-  À revoir après un mois d'usage. (bloque : aucun ticket)
+Aucune.
+
+- [x] **D1** (validée le 2026-12-13) — Pas d'unités supplémentaires (gousse, botte, tranche,
+  boîte, sachet) en v1 : « pièce » et la note suffisent (Ail, 2 pièces, note « gousses »).
+  À revoir après un mois d'usage.
 
 ## 13. Découpage en tickets
 
