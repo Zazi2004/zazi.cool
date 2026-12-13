@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokens</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+input::placeholder,textarea::placeholder{color:#6B6964}
+
+</style>
+<style>body{display:flex;justify-content:center;padding:24px 0;background:#E8E6E0}</style>
+</head>
+<body>
+<div style="width: 1280px; height: 1980px; box-sizing: border-box; padding: 48px; background: #FFFFFF; color: #111111; font-family: 'Bricolage Grotesque', system-ui, sans-serif; display: flex; gap: 48px"><div style="flex: 0 0 520px; display: flex; flex-direction: column; gap: 32px"><h1 style="margin: 0; font: 800 40px/1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.03em">Tokens</h1><div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font: 800 18px/1.2 'Bricolage Grotesque', system-ui, sans-serif">Clair</h2><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #FFFFFF; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-bg</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#FFFFFF</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #F4F2EC; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-surface-2</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#F4F2EC</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #111111; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-text</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#111111</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #55554F; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-text-muted</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#55554F</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #D9D6CE; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-hairline</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#D9D6CE</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #D2361B; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-accent</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#D2361B</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #FFD23F; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-highlight</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#FFD23F</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #ECEAE4; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-disabled-bg</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#ECEAE4</span></div></div></div><div style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font: 800 18px/1.2 'Bricolage Grotesque', system-ui, sans-serif">Sombre</h2><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px"><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #0E0E0E; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-bg</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#0E0E0E</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #222220; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-surface-2</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#222220</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #F6F4EF; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-text</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#F6F4EF</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #B4B2AC; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-text-muted</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#B4B2AC</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #33332F; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-hairline</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#33332F</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #FF6A4D; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-accent</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#FF6A4D</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #FFD23F; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-highlight</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#FFD23F</span></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 56px; background: #2A2A27; border: 2px solid #111111"></div><span style="font: 700 12px/1.2 'Bricolage Grotesque', system-ui, sans-serif">--color-disabled-bg</span><span style="font: 500 12px/1.2 ui-monospace, Menlo, monospace; color: #55554F">#2A2A27</span></div></div></div><div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0 0 6px; font: 800 18px/1.2 'Bricolage Grotesque', system-ui, sans-serif">Échelle typographique · Bricolage Grotesque</h2><div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D9D6CE; padding: 6px 0"><span style="width: 44px; flex: none; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #55554F">48</span><span style="font: 800 48px/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em">4xl · titre de connexion</span></div><div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D9D6CE; padding: 6px 0"><span style="width: 44px; flex: none; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #55554F">38</span><span style="font: 800 38px/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em">3xl · titre d’écran</span></div><div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D9D6CE; padding: 6px 0"><span style="width: 44px; flex: none; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #55554F">30</span><span style="font: 800 30px/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em">2xl · titre de fiche</span></div><div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D9D6CE; padding: 6px 0"><span style="width: 44px; flex: none; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #55554F">24</span><span style="font: 800 24px/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.02em">xl · titre de feuille</span></div><div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D9D6CE; padding: 6px 0"><span style="width: 44px; flex: none; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #55554F">17</span><span style="font: 700 17px/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: 0">lg · ligne, bouton</span></div><div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D9D6CE; padding: 6px 0"><span style="width: 44px; flex: none; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #55554F">16</span><span style="font: 500 16px/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: 0">md · texte courant</span></div><div style="display: flex; align-items: baseline; gap: 16px; border-bottom: 1px solid #D9D6CE; padding: 6px 0"><span style="width: 44px; flex: none; font: 600 12px/1 ui-monospace, Menlo, monospace; color: #55554F">13</span><span style="font: 700 13px/1.1 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: 0">SM CAPITALES · SECTION, ÉTIQUETTE</span></div></div><div><h2 style="margin: 0 0 6px; font: 800 18px/1.2 'Bricolage Grotesque', system-ui, sans-serif">Contrastes vérifiés (AA)</h2><ul style="margin: 0; padding: 0; list-style: none"><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#111111 sur #FFFFFF</span><strong>18,9:1</strong></li><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#55554F sur #FFFFFF</span><strong>7,5:1</strong></li><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#FFFFFF sur #D2361B</span><strong>4,9:1</strong></li><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#111111 sur #FFD23F</span><strong>13,1:1</strong></li><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#F6F4EF sur #0E0E0E</span><strong>17,6:1</strong></li><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#B4B2AC sur #181818</span><strong>8,4:1</strong></li><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#0E0E0E sur #FF6A4D</span><strong>6,8:1</strong></li><li style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #D9D6CE; font: 500 14px/1.3 'Bricolage Grotesque', system-ui, sans-serif"><span>#D2361B sur #FFFFFF (quantités)</span><strong>4,9:1</strong></li></ul></div></div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font: 800 18px/1.2 'Bricolage Grotesque', system-ui, sans-serif">tokens.css</h2><pre style="margin: 0; padding: 20px; background: #111111; color: #F6F4EF; border: 2px solid #111111; font: 500 13px/1.5 ui-monospace, Menlo, monospace; white-space: pre; overflow: hidden">:root {
+  color-scheme: light dark;
+
+  /* Couleurs — clair */
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F4F2EC;
+  --color-text: #111111;
+  --color-text-muted: #55554F;
+  --color-border: #111111;
+  --color-hairline: #D9D6CE;
+  --color-accent: #D2361B;        /* action principale, quantités */
+  --color-on-accent: #FFFFFF;
+  --color-highlight: #FFD23F;     /* puce active, barre de sélection, erreurs */
+  --color-on-highlight: #111111;
+  --color-disabled-bg: #ECEAE4;
+  --color-disabled-text: #6B6964;
+  --color-disabled-border: #A8A6A0;
+  --color-scrim: rgba(17, 17, 17, .5);
+
+  /* Typographie : une seule police web */
+  --font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 17px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 30px;
+  --font-size-3xl: 38px;
+  --font-size-4xl: 48px;
+  --font-weight-regular: 500;
+  --font-weight-bold: 700;
+  --font-weight-black: 800;
+  --line-height-tight: 1.1;
+  --line-height-body: 1.45;
+  --letter-spacing-title: -0.02em;
+  --letter-spacing-caps: 0.06em;
+
+  /* Espacements */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Formes */
+  --radius: 0;                    /* angles droits partout */
+  --border-width: 2px;
+  --border-width-focus: 3px;
+  --hit-target: 44px;
+
+  /* Ombres : décalées et pleines, jamais floues */
+  --shadow-hard: 4px 4px 0 var(--color-border);
+  --shadow-none: none;
+
+  /* Mouvement */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --easing: cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0E0E0E;
+    --color-surface: #181818;
+    --color-surface-2: #222220;
+    --color-text: #F6F4EF;
+    --color-text-muted: #B4B2AC;
+    --color-border: #F6F4EF;
+    --color-hairline: #33332F;
+    --color-accent: #FF6A4D;
+    --color-on-accent: #0E0E0E;
+    --color-highlight: #FFD23F;
+    --color-on-highlight: #111111;
+    --color-disabled-bg: #2A2A27;
+    --color-disabled-text: #A3A19B;
+    --color-disabled-border: #55554F;
+    --color-scrim: rgba(0, 0, 0, .65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}</pre></div></div>
+</body>
+</html>

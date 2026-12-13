@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light dark;
+
+  /* Couleurs — clair */
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F4F2EC;
+  --color-text: #111111;
+  --color-text-muted: #55554F;
+  --color-border: #111111;
+  --color-hairline: #D9D6CE;
+  --color-accent: #D2361B;        /* action principale, quantités */
+  --color-on-accent: #FFFFFF;
+  --color-highlight: #FFD23F;     /* puce active, barre de sélection, erreurs */
+  --color-on-highlight: #111111;
+  --color-disabled-bg: #ECEAE4;
+  --color-disabled-text: #6B6964;
+  --color-disabled-border: #A8A6A0;
+  --color-scrim: rgba(17, 17, 17, .5);
+  --color-tab-active: #FBD9D1;     /* carré derrière l’icône de l’onglet actif */
+
+  /* Typographie : une seule police web */
+  --font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 17px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 30px;
+  --font-size-3xl: 38px;
+  --font-size-4xl: 48px;
+  --font-weight-regular: 500;
+  --font-weight-bold: 700;
+  --font-weight-black: 800;
+  --line-height-tight: 1.1;
+  --line-height-body: 1.45;
+  --letter-spacing-title: -0.02em;
+  --letter-spacing-caps: 0.06em;
+
+  /* Espacements */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Formes */
+  --radius: 0;                    /* angles droits partout */
+  --border-width: 2px;
+  --border-width-focus: 3px;
+  --hit-target: 44px;
+
+  /* Ombres : décalées et pleines, jamais floues */
+  --shadow-hard: 4px 4px 0 var(--color-border);
+  --shadow-none: none;
+
+  /* Mouvement */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --easing: cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0E0E0E;
+    --color-surface: #181818;
+    --color-surface-2: #222220;
+    --color-text: #F6F4EF;
+    --color-text-muted: #B4B2AC;
+    --color-border: #F6F4EF;
+    --color-hairline: #33332F;
+    --color-accent: #FF6A4D;
+    --color-on-accent: #0E0E0E;
+    --color-highlight: #FFD23F;
+    --color-on-highlight: #111111;
+    --color-disabled-bg: #2A2A27;
+    --color-disabled-text: #A3A19B;
+    --color-disabled-border: #55554F;
+    --color-scrim: rgba(0, 0, 0, .65);
+    --color-tab-active: #4A1E16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
