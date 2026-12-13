@@ -1,7 +1,7 @@
 // Sessions of the admin. Copied from apps/linktree (internal/auth/auth.go and
 // internal/store/sessions.go) and simplified: the Manager talks to PostgreSQL
 // directly instead of going through a store interface. A security fix here must be
-// reported to the linktree, and the other way round.
+// reported to the linktree, habits and menus copies, and the other way round.
 
 package auth
 
