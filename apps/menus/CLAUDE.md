@@ -1,0 +1,133 @@
+# Menus — `menus.zazi.cool`
+
+> Les règles communes (conventions, Docker, Compose, déploiement, Git) sont dans le
+> [`CLAUDE.md` racine](../../CLAUDE.md). Ce fichier ne décrit que ce qui est propre à l'app.
+
+## Contexte
+
+Recettes et liste de courses personnelles : ranger ses recettes (photo, ingrédients, étapes,
+macros), en choisir quelques-unes avec un nombre de portions, obtenir une liste de courses
+additionnée et l'envoyer dans la liste « Courses » de Rappels (iPhone) par un Raccourci Apple.
+Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
+
+- **Spec** (fait foi pour le comportement) : [`docs/specs/menus.md`](../../docs/specs/menus.md).
+- **Design** (fait foi pour la mise en page et les textes) :
+  [`docs/menus/menus-design/DESIGN.md`](../../docs/menus/menus-design/DESIGN.md), `tokens.css`
+  et les maquettes de `screens/`.
+- **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
+  PR chacune). Chaque tâche ajoute ci-dessous une section courte.
+
+**Statut : développement** (T1 fait). L'app n'est déployée qu'une fois la v1 complète (T15).
+
+Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
+(liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
+**React + TypeScript + Vite** de `web/` est embarqué dans le binaire.
+
+## Configuration
+
+Variables d'environnement (voir `.env.example`) : `DATABASE_URL` et `ADMIN_PASSWORD_HASH`
+(obligatoires ; hash bcrypt produit par `make hash-password`), `PORT` (`8080`), `BASE_URL`
+(`https://menus.zazi.cool` : contrôle d'`Origin`, cookie `Secure`/`__Host-` et HSTS si
+`https://`), `TRUST_PROXY` (`false` ; `true` derrière Traefik pour lire l'IP dans
+`X-Forwarded-For`), `RATE_LIMIT_LOGIN` (`10` par IP et par heure), `RATE_LIMIT_WRITES` (`120`
+écritures par IP et par minute), `SHORTCUT_NAME` (`Courses zazi` : Raccourci appelé par
+« Envoyer vers Rappels », non vide). Toutes sont lues et validées au démarrage
+(`cmd/menus/main.go`) ; une valeur invalide arrête l'app.
+
+## Commandes
+
+Depuis `apps/menus/` (détails dans le `README.md`) : `make up` / `make down`, `make dev`
+(Go sur la machine + Vite sur `:5173`), `make test` (Go avec intégration PostgreSQL + Vitest),
+`make lint` (gofmt + `go vet` + `tsc` + Prettier), `make fmt`, `make web-build`,
+`make build` (image taguée avec le SHA git), `make migrate`, `make hash-password`.
+Mot de passe local : `menus-dev-password`.
+
+## Conventions de l'app
+
+- Paquets : `cmd/menus` (point d'entrée, configuration, arrêt propre), `cmd/hashpw`,
+  `internal/server` (handlers HTTP et middlewares ; dépend des interfaces `Store` et
+  `Authenticator`, pas des paquets concrets), `internal/auth` (bcrypt, sessions),
+  `internal/ratelimit` (fenêtre glissante en mémoire), `internal/store` (accès PostgreSQL),
+  `internal/dbtest` (base jetable pour les tests), `internal/migrate` (exécuteur de
+  migrations), `migrations/` (SQL embarqué, appliqué au démarrage et par `menus migrate`).
+  Les règles métier iront dans `internal/recipe` (fonctions pures, T3).
+- Côté Go : bibliothèque standard, `pgx` et `golang.org/x/crypto`. Côté front : `react`,
+  `react-dom`, `@fontsource/bricolage-grotesque` (NF8) et l'outillage ; `react-easy-crop`
+  arrive en T10 (NF7). Toute autre dépendance demande l'accord de Noah.
+- **Copies de sécurité** (NF1) : `internal/auth`, `internal/ratelimit` et
+  `internal/server/auth.go` sont copiés de `habits` (eux-mêmes issus de `home` et `linktree`).
+  Leur en-tête le rappelle : un correctif de sécurité se reporte dans toutes les copies.
+- Port local de la base Compose : **`5438`** (5433 à 5437 sont pris par les autres apps).
+- Tests d'intégration : `TEST_DATABASE_URL` (posé par `make test`) ; `dbtest.New` donne un
+  schéma jetable par test.
+
+## Règles durables de la spec
+
+À respecter dans toutes les tâches (détail dans la spec) :
+
+- **NF2 — règles métier en Go uniquement** : validation, calcul des quantités, texte exporté.
+  Le front affiche ce que renvoie l'API. Seules exceptions : la conversion de la saisie d'une
+  quantité (`1/2`, `1 1/2`, `1,5`) en nombre et le filtrage de la grille des recettes.
+- **Unicité sans casse ni accents** (titres de recette, ingrédients, étiquettes) : une clé de
+  comparaison calculée en Go (minuscules, accents français retirés par table, espaces
+  normalisés), stockée dans une colonne `*_key` unique. Ni dépendance ni extension PostgreSQL.
+- **Arrondis** (§4) : pièce à l'entier supérieur ; masse et volume à 1 près sous 100, à 5 près
+  au-delà, jamais 0 ; c. à soupe / café et pincée au demi supérieur ; à mi-chemin, au-dessus ;
+  kg et l à partir de 1 000. Sur la fiche, aux portions de base, pas d'arrondi.
+- **Photos au format 4:3**, recadrées dans le navigateur, ré-encodées en JPEG par Go (deux
+  tailles), stockées en `bytea`. Le champ fichier n'a **pas** d'attribut `capture` (sinon iOS
+  interdit la photothèque).
+- **Police hébergée** : Bricolage Grotesque, graisses 500, 700 et 800 en `woff2` latin, servies
+  par l'app (`font-src 'self'`), jamais depuis Google.
+
+## Socle (T1)
+
+- **API d'authentification** : `POST /api/login` (`{password}` → `204` + cookie ; `401`
+  `bad_password` ; `429` `too_many_attempts`), `POST /api/logout` (`204`, ouvert sans session
+  pour effacer un cookie périmé), `GET /api/session` (`{authenticated: true}`). Sans session,
+  toute autre URL `/api/*`, connue ou non et quelle que soit la méthode, répond `401`
+  `unauthorized` (CA14) ; avec session, une URL inconnue répond `404` JSON. Erreurs :
+  `{"error": code, "message": texte FR}`.
+- **Middlewares** (`internal/server/server.go`, dans l'ordre) : en-têtes de sécurité (CSP
+  `pageCSP` identique à `habits`, `no-store`, HSTS si `https://`), contrôle `Sec-Fetch-Site` /
+  `Origin` des requêtes non `GET` (`403`), **limitation des écritures** (`limitWrites` : toute
+  requête `/api/` non `GET` sauf `login`, `RATE_LIMIT_WRITES` par IP et par minute, `429`
+  `too_many_requests` ; les lectures ne comptent pas), corps JSON obligatoire (`415`).
+- **Taille des corps (NF4)** : `decodeJSON(w, r, &v, limit)` ; `maxBody` = 64 Kio pour toutes
+  les routes, au-delà `413` `too_large`. T5 passe une limite de 256 Kio pour `POST` et
+  `PUT /api/recipes`.
+- **SPA** : `web/embed.go` embarque `web/dist` ; `make` crée un `web/dist/.keep` pour que
+  `go build` / `go vet` compilent avant le premier build du front. Toute URL hors `/api/`,
+  `/healthz`, `/readyz`, `/version` et les fichiers du build sert `index.html` ; un fichier
+  manquant sous `/assets/` donne `404`. Routes du front (`web/src/router.ts`, sans
+  bibliothèque) : `/`, `/recipes/new`, `/recipes/{id}`, `/recipes/{id}/edit`, `/shopping`,
+  `/ingredients`, `/login` ; `tabOf` donne l'onglet actif d'une route.
+- **Golden files (CA15)** : `TestGoldenFiles` (`internal/server/golden_test.go`) écrit à chaque
+  `go test` la réponse réelle des handlers dans `web/src/golden/*.json` (à committer) ;
+  `web/src/golden.test.ts` les vérifie contre `web/src/types.ts` (`satisfies` + mêmes clés), et
+  `npm test` lance `tsc --noEmit` avant Vitest. Golden en T1 : `session.json`. Chaque nouveau
+  type de réponse ajoute son golden et sa vérification ; les types de `types.ts` reprennent mot
+  pour mot ceux du §7.
+- **Style** : CSS Modules (`*.module.css` à côté du composant) + variables de
+  `web/src/styles/tokens.css` (copie exacte de celui du design ; le mettre à jour par copie).
+  Aucune couleur en dur hors de ce fichier, sauf l'icône d'app (`src/assets/menus-icon.svg`).
+  `styles/global.css` : `@font-face` des trois graisses (fichiers `woff2` du paquet
+  `@fontsource`, résolus par Vite, licence OFL dans le paquet), reset, `:focus-visible`,
+  classe `.visually-hidden`. `assetsInlineLimit: 0` : aucune URL `data:` de police. Aucune
+  balise `<style>` ni attribut `style` dans `index.html` (CSP).
+- **Composants créés** (`web/src/components/`) : `Button` (`primary`, `secondary`, `highlight`,
+  `danger` ; `shadow`, `size`, `fullWidth`), `IconButton` (`label` obligatoire → `aria-label`),
+  `TextField` (erreur = `ErrorBanner` sous le champ + `aria-invalid` + `aria-describedby`),
+  `ErrorBanner` (`role="alert"`), `TabBar` (bas sur téléphone, 49 px +
+  `env(safe-area-inset-bottom)` ; barre du haut à partir de 1 000 px, onglet actif sur
+  `--color-tab-active`, `aria-current="page"` ; pastille de Courses en T12).
+- **Coquille** (`web/src/App.tsx`) : vérifie la session au démarrage, sinon `LoginScreen`
+  (pas de `TabBar`). Sur ordinateur, en-tête avec le logo et les onglets, conteneur
+  `max-width: 1240px`. `PlaceholderScreen` tient la place des écrans à venir.
+- **Connexion** (`screens/LoginScreen.tsx`, `lib/loginError.ts`) : `401` → « Mot de passe
+  incorrect. » ; `429` → « Trop de tentatives. Réessaie dans quelques minutes. » et bouton
+  désactivé jusqu'à la modification du mot de passe. Les textes du design priment sur ceux du
+  serveur.
+- **Déconnexion** : le design ne la place nulle part ; en attendant, un lien « Se
+  déconnecter » en bas de l'onglet Ingrédients (à garder en T4).
+- Pas de manifeste PWA ni d'icônes d'écran d'accueil avant T14 ; pas de service worker.

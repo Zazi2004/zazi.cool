@@ -1,0 +1,82 @@
+/* Phone: a bar fixed at the bottom of the screen, 49 px plus the iOS safe area. */
+.tabBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  height: calc(49px + env(safe-area-inset-bottom));
+  padding: 4px var(--space-2) env(safe-area-inset-bottom);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  min-height: var(--hit-target);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+}
+
+.tab[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-black);
+}
+
+.tab[aria-current="page"] .icon {
+  background: var(--color-tab-active);
+}
+
+/* Desktop: the tabs move into the top bar; the active one sits on the pale red. */
+@media (min-width: 1000px) {
+  .tabBar {
+    position: static;
+    height: auto;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: 0;
+    border-top: none;
+    background: transparent;
+  }
+
+  .tab {
+    flex-direction: row;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: 0 14px;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    align-items: center;
+  }
+
+  .tab[aria-current="page"] {
+    background: var(--color-tab-active);
+  }
+
+  .tab[aria-current="page"] .icon {
+    background: transparent;
+  }
+
+  .icon {
+    display: none;
+  }
+}

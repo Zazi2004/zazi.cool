@@ -16,6 +16,7 @@ jobs:
       habits: ${{ steps.filter.outputs.habits }}
       home: ${{ steps.filter.outputs.home }}
       linktree: ${{ steps.filter.outputs.linktree }}
+      menus: ${{ steps.filter.outputs.menus }}
       pastebin: ${{ steps.filter.outputs.pastebin }}
       undercover: ${{ steps.filter.outputs.undercover }}
     steps:
@@ -32,7 +33,7 @@ jobs:
             base="${{ github.event.before }}"
           fi
           changed="$(git diff --name-only "$base" "$GITHUB_SHA")"
-          for app in habits home linktree pastebin undercover; do
+          for app in habits home linktree menus pastebin undercover; do
             if [ -f "apps/$app/Dockerfile" ] && echo "$changed" | grep -qE "^(apps/$app/|\.github/workflows/app\.yml)"; then
               echo "$app=true" >> "$GITHUB_OUTPUT"
             else
@@ -121,6 +122,21 @@ jobs:
     with:
       app: linktree
 
+  menus:
+    name: menus
+    needs: changes
+    if: needs.changes.outputs.menus == 'true'
+    permissions:
+      contents: write
+      packages: write
+      pull-requests: write
+      issues: read
+    uses: ./.github/workflows/app.yml
+    secrets: inherit
+    with:
+      app: menus
+      node: true
+
   pastebin:
     name: pastebin
     needs: changes
@@ -156,7 +172,7 @@ jobs:
   required:
     name: ci / required
     if: always()
-    needs: [changes, secrets, scan, scripts, habits, home, linktree, pastebin, undercover]
+    needs: [changes, secrets, scan, scripts, habits, home, linktree, menus, pastebin, undercover]
     runs-on: ubuntu-latest
     steps:
       - name: Verify upstream jobs

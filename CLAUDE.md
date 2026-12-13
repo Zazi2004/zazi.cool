@@ -24,7 +24,7 @@ et **prime sur ce fichier** en cas de conflit pour ce qui la concerne.
 | Linktree     | `apps/linktree/`   | `link.zazi.cool`                                | Production (2026-10-21) |
 | Undercover   | `apps/undercover/` | `undercover.zazi.cool`                          | Production (2026-10-14) |
 | Habits       | `apps/habits/`     | `habits.zazi.cool`                              | Production (v1 le 2026-10-30) ; v2 en cours de déploiement (ONBO-118) |
-| Menus        | `apps/menus/`      | `menus.zazi.cool`                               | Design (spec validée le 2026-12-13) |
+| Menus        | `apps/menus/`      | `menus.zazi.cool`                               | Développement (spec validée le 2026-12-13) |
 
 Les spécifications sont rédigées dans `docs/specs/<app>.md` pendant le cadrage, puis leurs
 règles durables sont reportées dans le `CLAUDE.md` de l'app. Workflow complet : `docs/workflow/`.
@@ -105,6 +105,7 @@ zazi/
 │   ├── home/
 │   ├── pastebin/
 │   ├── linktree/
+│   ├── menus/
 │   └── undercover/
 └── infra/                     # procédures : infra/README.md
     ├── cluster/               # bootstrap du VPS, tunnel kubectl, Traefik, ClusterIssuers
