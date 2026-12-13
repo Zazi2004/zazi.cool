@@ -380,8 +380,9 @@ CA10, D1.
 - **Fiche aux portions de base** (§4, dernier paragraphe) : quand les portions affichées
   sont les portions de base, `FormatLine` affiche la quantité **enregistrée telle quelle**,
   sans arrondi, dans l'unité saisie (12 g reste « 12 g », ½ oignon reste « 0,5 pièce »,
-  0,4 c. à café reste « 0,4 c. à café »). Aucune conversion en kg ou en l dans ce cas
-  (1 250 g reste « 1 250 g », §4).
+  0,4 c. à café reste « 0,4 c. à café »). Le passage en kg ou en l à partir de 1 000
+  s'applique quand même, avec la valeur exacte et sans zéro inutile (1 500 g → « 1,5 kg »,
+  1 250 g → « 1,25 kg », 1 000 ml → « 1 l », §4). Un test par exemple.
 - **Ordre fixe des familles** : masse, volume, pièce, c. à soupe, c. à café, pincée, jointes
   par « + » (`100 g + 2 pièces`).
 - **Affichage** : virgule décimale ; pluriel « pièces », « pincées » **à partir de 2**

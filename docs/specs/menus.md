@@ -140,8 +140,10 @@ Ce calcul sert à la fois à la fiche recette (portions choisies) et à la liste
 Sur la fiche recette, chaque ligne est traitée **seule**, sans regroupement, garde sa note
 et **son unité saisie** (40 cl donne 60 cl pour 6 portions ; le passage en kg ou en l à
 partir de 1 000 s'applique quand même). Aux portions de base, la quantité enregistrée est
-affichée **telle quelle**, sans arrondi ni conversion d'unité (1 500 g reste « 1 500 g ») (12 g reste 12 g, ½ oignon reste « 0,5 pièce ») :
-l'arrondi ne s'applique qu'après un changement de portions.
+affichée **sans arrondi** (12 g reste « 12 g », ½ oignon reste « 0,5 pièce ») : l'arrondi ne
+s'applique qu'après un changement de portions. Le passage en kg ou en l à partir de 1 000
+s'applique, lui, **toujours**, avec la valeur exacte (1 500 g donne « 1,5 kg », 1 250 g
+donne « 1,25 kg »).
 
 ### Sélection (liste de courses)
 Une seule sélection, enregistrée côté serveur, pour la commencer sur un appareil et
@@ -529,7 +531,8 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
 - Ordre fixe des familles confirmé (`100 g + 2 pièces`) ; exemples corrigés.
 - Unité affichée : unité saisie sur la fiche ; unité commune ou unité de base dans Courses ;
   kg ou l à partir de 1 000.
-- Aux portions de base, la fiche affiche les quantités enregistrées sans arrondi.
+- Aux portions de base, la fiche affiche les quantités enregistrées sans arrondi, mais
+  toujours en kg ou en l à partir de 1 000 (valeur exacte : 1 250 g donne « 1,25 kg »).
 - Masse et volume arrondis à 1 près sous 100, à 5 près au-delà ; mi-chemin au-dessus ;
   pluriel à partir de 2 ; pas de « ,0 ».
 - JSON de 256 Ko pour les recettes, 64 Ko ailleurs.
