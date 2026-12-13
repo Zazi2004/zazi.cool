@@ -119,20 +119,29 @@ Ce calcul sert à la fois à la fiche recette (portions choisies) et à la liste
 2. **Regroupement** par ingrédient, puis par famille d'unités. Les quantités d'une même
    famille sont additionnées dans l'unité de base (g, ml) ou dans leur propre unité
    (pièce, c. à soupe, c. à café, pincée).
-3. **Arrondi**, appliqué après l'addition :
+3. **Arrondi**, appliqué après l'addition (masse et volume : sur la valeur en g ou en ml) :
    - pièce : à l'entier **supérieur** (1,5 oignon donne 2) ;
-   - masse et volume : à 5 près, et à 1 près en dessous de 10 (jamais 0 pour une quantité
-     non nulle). À partir de 1 000, affichage en kg ou en l à 0,1 près (1 250 g donne
-     « 1,3 kg ») ;
-   - c. à soupe, c. à café, pincée : au demi supérieur.
-4. **Affichage** : virgule décimale, et familles différentes jointes par « + » dans un
-   ordre fixe (masse, volume, pièce, c. à soupe, c. à café, pincée). Exemples : `350 g`,
-   `2 pièces + 100 g`.
-5. Les lignes **sans quantité** n'ajoutent rien. Si **aucune** ligne de l'ingrédient n'a de
+   - masse et volume : à 1 près **en dessous de 100** (12,5 g donne 13 g, 3 g reste 3 g),
+     à 5 près à partir de 100 (237 g donne 235 g), jamais 0 pour une quantité non nulle ;
+   - c. à soupe, c. à café, pincée : au demi supérieur ;
+   - une valeur à mi-chemin s'arrondit au-dessus.
+4. **Unité affichée** pour la masse et le volume :
+   - à partir de 1 000 g ou ml : toujours en kg ou en l, à 0,1 près, sans décimale inutile
+     (1 250 g donne « 1,3 kg », 1 000 g donne « 1 kg ») ;
+   - sinon, l'unité commune si toutes les lignes additionnées de cette famille utilisent la
+     même unité (40 cl + 40 cl donne « 80 cl »), et l'unité de base (g, ml) dans le cas
+     contraire.
+5. **Affichage** : virgule décimale, et familles différentes jointes par « + » dans un
+   ordre fixe (masse, volume, pièce, c. à soupe, c. à café, pincée). « pièce » et « pincée »
+   prennent un « s » à partir de 2. Exemples : `350 g`, `100 g + 2 pièces`.
+6. Les lignes **sans quantité** n'ajoutent rien. Si **aucune** ligne de l'ingrédient n'a de
    quantité, l'article n'en affiche pas (« Sel »).
 
-Sur la fiche recette, chaque ligne est mise à l'échelle et arrondie **seule**, sans
-regroupement, et garde sa note.
+Sur la fiche recette, chaque ligne est traitée **seule**, sans regroupement, garde sa note
+et **son unité saisie** (40 cl donne 60 cl pour 6 portions ; le passage en kg ou en l à
+partir de 1 000 s'applique quand même). Aux portions de base, la quantité enregistrée est
+affichée **telle quelle**, sans arrondi ni conversion d'unité (1 500 g reste « 1 500 g ») (12 g reste 12 g, ½ oignon reste « 0,5 pièce ») :
+l'arrondi ne s'applique qu'après un changement de portions.
 
 ### Sélection (liste de courses)
 Une seule sélection, enregistrée côté serveur, pour la commencer sur un appareil et
@@ -151,7 +160,7 @@ vers Rappels. Seul le bouton « Nouvelle liste » la vide.
 - Une ligne par article **coché**.
 - Ingrédients triés par ordre alphabétique (sans tenir compte des accents), puis articles
   libres dans leur ordre de saisie.
-- Format : `Riz — 350 g`, `Oignon — 2 pièces + 100 g`, `Sel`.
+- Format : `Riz — 350 g`, `Oignon — 100 g + 2 pièces`, `Sel`.
 - Les articles libres sont repris tels quels.
 
 ## 5. Interface
@@ -226,6 +235,7 @@ Sur ordinateur, ils passent dans une barre en haut (conteneur de 1 240 px au max
 - **Articles libres** : un champ d'ajout, chaque article avec un bouton de suppression.
 - Actions :
   - **« Envoyer vers Rappels »** ouvre
+    `ShoppingList.shortcutUrl`, construite par Go :
     `shortcuts://run-shortcut?name=<SHORTCUT_NAME>&input=text&text=<texte exporté encodé>` ;
   - **« Copier »** copie le texte exporté. Coller un texte de plusieurs lignes dans Rappels
     crée un rappel par ligne ;
@@ -238,15 +248,19 @@ Sur ordinateur, ils passent dans une barre en haut (conteneur de 1 240 px au max
 - Un ingrédient utilisé a une bascule « placard ». Un ingrédient utilisé par aucune recette
   a seulement « Supprimer » à la place.
 - Toucher le nom permet de le renommer.
+- Les noms sont affichés partout tels qu'ils sont enregistrés, sans changer la casse.
+- Les lettres de section suivent la clé de tri sans accents : « Échalote » est sous « E »,
+  « Œufs » sous « O ».
 
 ### Connexion (`/login`)
 Un champ mot de passe, comme `habits`.
 
 ### Raccourci Apple
-Le `README.md` de l'app décrit pas à pas comment créer le Raccourci « Courses zazi ». Il
-reçoit du texte en entrée, le découpe en lignes et ajoute chaque ligne à la liste
-« Courses » de Rappels. La page Courses rappelle le lien vers ces instructions si le
-Raccourci ne s'ouvre pas.
+Le Raccourci « Courses zazi » reçoit du texte en entrée, le découpe en lignes et ajoute
+chaque ligne à la liste « Courses » de Rappels. Les étapes pour le créer sont dans le
+`README.md` de l'app **et** dans l'app elle-même : le lien « Configurer le Raccourci » de la
+page Courses ouvre une `Sheet` qui les reprend (le dépôt est privé, un lien vers GitHub ne
+s'ouvrirait pas sur l'iPhone).
 
 ## 6. Exigences
 
@@ -262,7 +276,8 @@ Raccourci ne s'ouvre pas.
 - **F7** — Calculer la liste de courses de la sélection (additions, arrondis, sections
   « À acheter » et « À vérifier dans le placard »).
 - **F8** — Exporter la liste par le Raccourci et par copie, au format du §4.
-- **F9** — Rendre l'app installable sur l'écran d'accueil.
+- **F9** — Rendre l'app installable sur l'écran d'accueil (icônes 180, 192 et 512 fournies
+  par le design, sans icône « maskable » : l'app vise l'iPhone).
 
 ### Non fonctionnelles
 - **NF1** — Sécurité reprise de `habits` : mot de passe unique en bcrypt, sessions de
@@ -279,7 +294,7 @@ Raccourci ne s'ouvre pas.
     1 600 × 1 200 px au maximum et envoyées en JPEG ;
   - l'orientation EXIF est appliquée par le navigateur avant le recadrage, pour qu'une photo
     prise en portrait sur iPhone ne soit pas tournée ;
-  - côté serveur, JPEG ou PNG acceptés, 10 Mo et 6 000 px au maximum en entrée. Une image
+  - côté serveur, JPEG ou PNG acceptés, 10 Mo et **4 000 px** de côté au maximum en entrée (comme `home`). Une image
     qui n'est pas en 4:3 (tolérance de 1 %) est **recadrée au centre** en 4:3 par sécurité ;
   - ré-encodées en JPEG qualité 85, ce qui retire les données EXIF dont la position GPS,
     en **deux tailles** : 1 600 × 1 200 px au maximum (fiche, 4:3) et 480 × 480 px (cartes,
@@ -287,10 +302,16 @@ Raccourci ne s'ouvre pas.
   - stockées en `bytea` (code repris de `apps/home/internal/images`) ;
   - servies avec `Cache-Control: private, max-age=31536000, immutable` (l'identifiant change
     à chaque nouvelle photo).
-- **NF4** — Corps JSON limité à 64 Ko.
+- **NF4** — Corps JSON limité à 64 Ko, sauf `POST` et `PUT /api/recipes` : 256 Ko (une
+  recette de 40 étapes de 2 000 caractères dépasse 64 Ko).
 - **NF7** — Dépendance front ajoutée : **`react-easy-crop`** (environ 10 Ko, sans dépendance),
   validée le 2026-12-13. Elle gère le déplacement et le pincement tactiles, qui seraient
   longs et délicats à écrire à la main.
+- **NF8** — Police : dépendance npm **`@fontsource/bricolage-grotesque`** (licence OFL),
+  validée le 2026-12-13. Seules les graisses 500, 700 et 800 sont importées, en `woff2`
+  sous-ensemble latin, intégrées au build par Vite.
+- **NF9** — Mémoire du pod : 192 Mi au maximum, comme `home` (une photo de 4 000 × 4 000
+  décodée occupe environ 64 Mo).
 - **NF5** — Ajouter une recette à la sélection ou changer ses portions renvoie la liste
   recalculée en moins de 200 ms côté serveur, pour 10 recettes sélectionnées.
 - **NF6** — Utilisable sur un écran de 360 px de large, au clavier, avec des libellés
@@ -301,7 +322,8 @@ Raccourci ne s'ouvre pas.
 JSON, sous `/api/`, session obligatoire (sinon `401 {"error":"unauthorized"}`). Les erreurs
 suivent le format de `habits` : `{"error": "<code>", "message": "<texte FR>"}`, avec les
 codes `400`, `403` (Origin), `404`, `409` (nom pris, ingrédient utilisé), `413`, `415`,
-`422` (validation) et `429`.
+`422` (validation) et `429`. Pour les photos : format non accepté (GIF, WebP…) → `415` ;
+fichier illisible ou côté de plus de 4 000 px → `422` ; `size` inconnu → `422`.
 
 | Méthode et chemin | Corps → réponse |
 |-------------------|-----------------|
@@ -367,7 +389,7 @@ interface RecipeInput {
 
 interface ShoppingItem {
   ingredientId: number; name: string; pantry: boolean;
-  display: string;           // "2 pièces + 100 g", "" si aucune quantité
+  display: string;           // "100 g + 2 pièces", "" si aucune quantité
   checked: boolean;
 }
 
@@ -377,6 +399,7 @@ interface ShoppingList {
   pantry: ShoppingItem[];    // pantry = true, ordre alphabétique
   extras: { id: number; label: string }[];
   exportText: string;        // texte exporté du §4, construit par Go
+  shortcutUrl: string;       // URL shortcuts:// avec exportText, construite par Go
 }
 ```
 
@@ -445,7 +468,9 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
   le placard » (décochés), `Curry — 1 c. à soupe` et `Sel`.
 - **CA10** (F7) — Une recette avec 2 oignons et une autre avec 100 g d'oignon donnent
   `Oignon — 100 g + 2 pièces` (ordre fixe des familles). 600 g + 700 g de farine donnent
-  `Farine — 1,3 kg`. 3 g de levure restent `3 g`.
+  `Farine — 1,3 kg`. 3 g de levure restent `3 g` ; 25 g de beurre pour 2 portions
+  sélectionnées à 1 donnent `13 g` ; 40 cl de lait de coco à 1,5 fois donnent `60 cl` ;
+  40 cl + 200 ml donnent `600 ml`.
 - **CA11** (F6, F8) — Décocher « Riz », cocher « Sel », ajouter l'article libre
   « Papier toilette » : `exportText` contient, dans cet ordre, les ingrédients cochés en
   ordre alphabétique, puis `Papier toilette`, et ne contient pas `Riz`.
@@ -500,6 +525,25 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
 - Recadrage à l'envoi, au format unique 4:3, avec `react-easy-crop` ; carte en carré
   recadré au centre ; pas de conservation de l'original (recadrer = remplacer la photo).
 
+### Prises au découpage en tâches (2026-12-13)
+- Ordre fixe des familles confirmé (`100 g + 2 pièces`) ; exemples corrigés.
+- Unité affichée : unité saisie sur la fiche ; unité commune ou unité de base dans Courses ;
+  kg ou l à partir de 1 000.
+- Aux portions de base, la fiche affiche les quantités enregistrées sans arrondi.
+- Masse et volume arrondis à 1 près sous 100, à 5 près au-delà ; mi-chemin au-dessus ;
+  pluriel à partir de 2 ; pas de « ,0 ».
+- JSON de 256 Ko pour les recettes, 64 Ko ailleurs.
+- Photos de 4 000 px au maximum en entrée, pod à 192 Mi.
+- `shortcutUrl` construite par Go dans `ShoppingList`.
+- Instructions du Raccourci dans une `Sheet` de l'app, en plus du README.
+- Police par `@fontsource/bricolage-grotesque`.
+- Pas d'icône maskable.
+- `apps/menus` ajouté aux en-têtes de rappel des copies d'authentification de `habits` et
+  `home`.
+- Codes d'erreur des photos précisés (§7).
+- Noms d'ingrédients affichés tels qu'enregistrés ; lettres de section sans accents.
+- Le service d'uptime reste à choisir : il ne bloque pas le déploiement.
+
 ### Prises à la relecture du design (2026-12-13)
 - Le recadrage n'a pas de maquette. Il est décrit dans `DESIGN.md` (§ 5 bis) avec les
   tokens existants.
@@ -513,8 +557,8 @@ Mêmes variables que `habits`, sauf `TZ_NAME` et `EDIT_WINDOW_DAYS` qui ne serve
 
 ### Prises à la rédaction (validées le 2026-12-13)
 - Deux tailles de photo stockées (1 600 px et 480 px) pour que la grille reste légère.
-- Masse et volume en dessous de 10 : arrondis à 1 près (pour ne pas transformer 3 g de
-  levure en 5 g).
+- ~~Masse et volume en dessous de 10 : arrondis à 1 près.~~ Remplacé au découpage :
+  à 1 près en dessous de 100.
 - La liste de courses n'affiche pas les notes des lignes d'ingrédients.
 - Les quantités de la fiche recette sont calculées par le serveur
   (`GET /api/recipes/{id}?servings=N`) et non par le front (NF2).
@@ -533,27 +577,14 @@ Cette app **ne passe pas par Multica**. Le parcours prévu est le suivant :
 1. **Design** : fait le 2026-12-13 dans Claude Design, à partir de
    `docs/menus/design-brief.md`. Le résultat est dans `docs/menus/menus-design/`
    (`DESIGN.md` d'abord). Il a été confronté à la spec, et les écarts sont tranchés (§12).
-2. **Découpage** : un agent reçoit cette spec et le design, puis produit la liste des tâches.
-   Le tableau ci-dessous est un **point de départ** qu'il peut ajuster au vu du design.
+2. **Découpage** : fait le 2026-12-13 par un agent à partir de cette spec et du design.
    Chaque tâche reste une branche et une PR (`feat/menus-<sujet>`).
 3. Si le design remet en cause un point de la spec, la spec est mise à jour avant le
    découpage.
 
-Tranches verticales (migration → API → écran → tests). L'app n'est déployée qu'une fois la
-v1 complète.
-
-| # | Étape | Ticket | Exigences | Dépend de | Type |
-|---|-------|--------|-----------|-----------|------|
-| T1 | 1 | Socle : squelette Go + SPA React embarquée (tokens de `DESIGN.md`, police hébergée, TabBar), migrations, `/healthz` `/readyz` `/version`, connexion et sessions, Origin, CSP, limitation du débit, Makefile, Compose, Dockerfile, job CI | NF1, NF4, CA14 | — | dev |
-| T2 | 2 | Infra : manifests Kustomize, base `menus` et son mot de passe, secret SOPS, bloc Flux, CI | — | T1 | infra |
-| T3 | 2 | Recettes et catalogue d'ingrédients : migration, API CRUD, formulaire (lignes, étapes, étiquettes, macros), fiche, page Ingrédients, golden files | F1, F3, CA1, CA2, CA6, CA15 | T1 | dev |
-| T4 | 3 | Photos : choix, recadrage 4:3 (`react-easy-crop`), réduction dans le navigateur, recadrage de sécurité et double taille côté serveur, purge des orphelines, affichage | F2, NF3, NF7, CA4, CA4b, CA5 | T3 | dev |
-| T5 | 3 | Liste des recettes : grille, recherche, filtre par étiquettes | F4, CA7 | T3 | dev |
-| T6 | 3 | Calcul des quantités (fonctions pures + tests) et sélecteur de portions sur la fiche | F5, CA8, CA10 | T3 | dev |
-| T7 | 4 | Liste de courses : sélection côté serveur, page Courses, boutons « + » des cartes, barre de sélection, articles libres, choix, « Nouvelle liste » | F6, F7, CA3, CA9, CA11, CA12, NF5 | T5, T6 | dev |
-| T8 | 5 | Export : texte exporté, « Envoyer vers Rappels », « Copier », README du Raccourci | F8, CA13 | T7 | dev |
-| T9 | 5 | Finitions : app installable, thème sombre, 360 px, clavier, libellés accessibles | F9, NF6, CA16 | T4, T7 | dev |
-| T10 | 6 | Déployer menus en production (tag, recette §14) et ajouter l'app au monitoring d'uptime | — | tous | déploiement |
+Le découpage final est dans **`docs/menus/taches.md`** (15 tâches, avec leur ordre et ce
+qui peut tourner en parallèle). Il remplace le tableau T1–T10 proposé ici au départ, qui
+reste visible dans l'historique git. L'app n'est déployée qu'une fois la v1 complète.
 
 ## 14. Recette après déploiement
 
