@@ -1,0 +1,142 @@
+// Package server holds the HTTP handlers of the menus app: a JSON API under /api/
+// and the embedded front, which handles every other URL on the client side.
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"zazi.cool/menus/internal/ratelimit"
+)
+
+// readyTimeout bounds the database check of /readyz so a stuck database cannot hang probes.
+const readyTimeout = 2 * time.Second
+
+// Store is what the handlers need from the persistence layer. *store.Store satisfies
+// it, and tests pass a fake.
+type Store interface {
+	Ping(ctx context.Context) error
+}
+
+// Authenticator checks the password and handles sessions. *auth.Manager satisfies it.
+type Authenticator interface {
+	Login(ctx context.Context, w http.ResponseWriter, password string) error
+	Logout(ctx context.Context, w http.ResponseWriter, r *http.Request) error
+	Authenticated(r *http.Request) (bool, error)
+}
+
+// Config gathers the dependencies and settings of the handlers.
+type Config struct {
+	Store Store
+	Auth  Authenticator
+	// Static holds the built front (index.html and assets).
+	Static fs.FS
+	// Version is the git SHA of the running build, served by /version.
+	Version string
+	// BaseURL is the public URL without trailing slash: unsafe requests from another
+	// Origin are refused, and HSTS is sent when it starts with https://.
+	BaseURL string
+	// TrustProxy makes the client IP come from X-Forwarded-For (behind Traefik).
+	TrustProxy bool
+	// LoginLimit is the number of login attempts allowed per IP and per hour.
+	LoginLimit int
+	// WriteLimit is the number of write requests (any /api/ method but GET, login
+	// excepted) allowed per IP and per minute.
+	WriteLimit int
+	// ShortcutName is the Apple Shortcut that receives the shopping list.
+	ShortcutName string
+}
+
+type handler struct {
+	cfg Config
+}
+
+// NewHandler returns the HTTP handler of the application.
+func NewHandler(cfg Config) http.Handler {
+	h := &handler{cfg: cfg}
+	loginLimiter := ratelimit.New(cfg.LoginLimit, time.Hour)
+	writeLimiter := ratelimit.New(cfg.WriteLimit, time.Minute)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", healthz)
+	mux.HandleFunc("GET /readyz", h.readyz)
+	mux.HandleFunc("GET /version", h.version)
+
+	mux.Handle("POST /api/login", h.rateLimited(loginLimiter, h.login))
+	mux.HandleFunc("POST /api/logout", h.logout)
+	mux.Handle("GET /api/session", h.requireSession(http.HandlerFunc(h.session)))
+	// Any other /api/ URL answers JSON, never the front: 401 without a session (so an
+	// unknown URL does not reveal which routes exist), 404 with one.
+	mux.Handle("/api/", h.requireSession(http.HandlerFunc(apiNotFound)))
+
+	mux.Handle("/", staticHandler(cfg.Static))
+
+	return h.securityHeaders(h.sameOrigin(h.limitWrites(writeLimiter, h.jsonOnly(mux))))
+}
+
+// healthz is the liveness probe: the process answers, nothing else is checked.
+func healthz(w http.ResponseWriter, _ *http.Request) {
+	writeText(w, http.StatusOK, "ok")
+}
+
+// readyz is the readiness probe: it succeeds only when the database answers.
+func (h *handler) readyz(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), readyTimeout)
+	defer cancel()
+	if err := h.cfg.Store.Ping(ctx); err != nil {
+		slog.Error("readiness check failed", "error", err)
+		writeText(w, http.StatusServiceUnavailable, "database unavailable")
+		return
+	}
+	writeText(w, http.StatusOK, "ok")
+}
+
+func (h *handler) version(w http.ResponseWriter, _ *http.Request) {
+	writeText(w, http.StatusOK, h.cfg.Version)
+}
+
+func writeText(w http.ResponseWriter, status int, body string) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.WriteHeader(status)
+	if _, err := w.Write([]byte(body + "\n")); err != nil {
+		slog.Warn("write response", "error", err)
+	}
+}
+
+// writeJSON writes v as the JSON body of the response.
+func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(v); err != nil {
+		slog.Warn("write response", "error", err)
+	}
+}
+
+type errorBody struct {
+	Error   string `json:"error"`
+	Message string `json:"message"`
+}
+
+// writeError answers with the error format of the spec (§7): a stable code for the
+// front and a French message to show.
+func writeError(w http.ResponseWriter, status int, code, message string) {
+	writeJSON(w, status, errorBody{Error: code, Message: message})
+}
+
+func apiNotFound(w http.ResponseWriter, _ *http.Request) {
+	writeError(w, http.StatusNotFound, "not_found", "Ressource introuvable.")
+}
+
+func (h *handler) internalError(w http.ResponseWriter, r *http.Request, err error) {
+	slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", err)
+	writeError(w, http.StatusInternalServerError, "internal", "Erreur interne, réessayez plus tard.")
+}
+
+func isHTTPS(baseURL string) bool {
+	return strings.HasPrefix(baseURL, "https://")
+}
