@@ -13,7 +13,7 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        <RecipeImage title={recipe.title} photoId={recipe.photoId} />
+        <RecipeImage title={recipe.title} photoId={recipe.photoId} size="card" />
       </div>
       <h2 className={styles.title}>
         <a

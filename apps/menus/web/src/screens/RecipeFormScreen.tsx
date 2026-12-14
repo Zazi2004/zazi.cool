@@ -11,6 +11,7 @@ import { Button } from "../components/Button";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { IngredientRowEditor } from "../components/IngredientRowEditor";
 import { IngredientSheet } from "../components/IngredientSheet";
+import { PhotoField } from "../components/PhotoField";
 import { Sheet } from "../components/Sheet";
 import { StepEditor } from "../components/StepEditor";
 import { Stepper } from "../components/Stepper";
@@ -91,13 +92,18 @@ export function RecipeFormScreen({ id }: { id?: number }) {
   const [editingLine, setEditingLine] = useState<string | null>(null);
   const [macrosOpen, setMacrosOpen] = useState(false);
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  // The photo is not part of RecipeForm: its id comes from the upload, not from typing.
+  const [initialPhotoId, setInitialPhotoId] = useState<number | null>(null);
+  const [photoId, setPhotoId] = useState<number | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const titleInput = useRef<HTMLInputElement>(null);
   const lastStep = useRef<HTMLTextAreaElement | null>(null);
   const focusLastStep = useRef(false);
   const sections = useRef<Partial<Record<FormField, HTMLElement | null>>>({});
 
-  const modified = load === "ready" && isModified(form, initial);
+  const modified =
+    load === "ready" && (isModified(form, initial) || photoId !== initialPhotoId || uploading);
   const modifiedRef = useRef(modified);
   modifiedRef.current = modified;
 
@@ -112,6 +118,8 @@ export function RecipeFormScreen({ id }: { id?: number }) {
         setInitial(loaded);
         setForm(loaded);
         setMacrosOpen(Object.values(loaded.macros).some((m) => m !== ""));
+        setInitialPhotoId(recipe?.photoId ?? null);
+        setPhotoId(recipe?.photoId ?? null);
         setLoad("ready");
       },
       (e: unknown) =>
@@ -189,7 +197,8 @@ export function RecipeFormScreen({ id }: { id?: number }) {
   }
 
   async function save() {
-    const result = toInput(form);
+    if (uploading) return;
+    const result = toInput(form, photoId);
     if (!result.ok) {
       showError(result.field, result.message);
       return;
@@ -247,16 +256,11 @@ export function RecipeFormScreen({ id }: { id?: number }) {
           void save();
         }}
       >
-        {/* T10 brings the photo: its place is kept at the top of the form. */}
         <section className={styles.section} aria-labelledby="photo-title">
           <h2 id="photo-title" className={styles.sectionTitle}>
             Photo
           </h2>
-          <button type="button" className={styles.photo} disabled>
-            <Icon d="M4 8h3l2-3h6l2 3h3v11H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" size={28} />
-            <span>Prendre ou choisir une photo</span>
-            <span className={styles.photoHint}>Bientôt disponible</span>
-          </button>
+          <PhotoField photoId={photoId} onChange={setPhotoId} onBusyChange={setUploading} />
         </section>
 
         <TextField
@@ -407,8 +411,13 @@ export function RecipeFormScreen({ id }: { id?: number }) {
         <div className={styles.saveBar}>
           <div className={styles.saveInner}>
             {errors.general && <ErrorBanner>{errors.general}</ErrorBanner>}
-            <Button type="submit" fullWidth disabled={saving} icon={<Icon d="M5 12l5 5L20 7" />}>
-              Enregistrer
+            <Button
+              type="submit"
+              fullWidth
+              disabled={saving || uploading}
+              icon={<Icon d="M5 12l5 5L20 7" />}
+            >
+              {uploading ? "Envoi de la photo…" : "Enregistrer"}
             </Button>
           </div>
         </div>

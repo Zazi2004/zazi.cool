@@ -10,3 +10,11 @@
   font-weight: var(--font-weight-black);
   line-height: 1;
 }
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-surface-2);
+}
