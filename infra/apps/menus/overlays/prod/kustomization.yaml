@@ -10,4 +10,4 @@ resources:
 images:
   - name: ghcr.io/zazi2004/menus
     # Quoted: an all-digit SHA would be read as a number.
-    newTag: "9e0f30b"
+    newTag: "ae008be"
