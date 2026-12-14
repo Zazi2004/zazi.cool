@@ -9,4 +9,4 @@ resources:
   - secret.enc.yaml
 images:
   - name: ghcr.io/zazi2004/pastebin
-    newTag: "0a421a9"
+    newTag: "4503b23"

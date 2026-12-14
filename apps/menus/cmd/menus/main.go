@@ -36,8 +36,12 @@ var version = "dev"
 // shutdownTimeout bounds how long in-flight requests may take to finish on SIGTERM.
 const shutdownTimeout = 10 * time.Second
 
-// cleanupEvery is the period of the purge of expired sessions.
+// cleanupEvery is the period of the purge of expired sessions and orphan photos.
 const cleanupEvery = time.Hour
+
+// orphanPhotoAge is how long a photo no recipe uses is kept (spec §7): time enough to
+// save the form it was uploaded from.
+const orphanPhotoAge = 24 * time.Hour
 
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
@@ -72,7 +76,7 @@ func run(args []string) error {
 
 	st := store.New(pool)
 	sessions := auth.NewManager(cfg.passwordHash, st, strings.HasPrefix(cfg.baseURL, "https://"))
-	go cleanUp(ctx, sessions)
+	go cleanUp(ctx, sessions, st)
 
 	static, err := web.Dist()
 	if err != nil {
@@ -92,16 +96,23 @@ func run(args []string) error {
 	}))
 }
 
-// cleanUp deletes the expired sessions now and then every cleanupEvery, until ctx
-// ends. The deletion is idempotent: running it twice is harmless.
-func cleanUp(ctx context.Context, sessions *auth.Manager) {
+// cleanUp deletes the expired sessions and the orphan photos now and then every
+// cleanupEvery, until ctx ends. Both deletions are idempotent: running them twice is
+// harmless.
+func cleanUp(ctx context.Context, sessions *auth.Manager, st *store.Store) {
 	ticker := time.NewTicker(cleanupEvery)
 	defer ticker.Stop()
 	for {
-		if n, err := sessions.DeleteExpired(ctx, time.Now()); err != nil {
+		now := time.Now()
+		if n, err := sessions.DeleteExpired(ctx, now); err != nil {
 			slog.Error("clean up sessions", "error", err)
 		} else if n > 0 {
 			slog.Info("expired sessions deleted", "count", n)
+		}
+		if n, err := st.DeleteOrphanPhotos(ctx, now.Add(-orphanPhotoAge)); err != nil {
+			slog.Error("clean up photos", "error", err)
+		} else if n > 0 {
+			slog.Info("orphan photos deleted", "count", n)
 		}
 
 		// select waits for whichever comes first: the next tick or the shutdown.

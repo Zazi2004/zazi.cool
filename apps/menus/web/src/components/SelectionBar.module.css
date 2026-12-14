@@ -1,0 +1,42 @@
+/* Phone: fixed 12 px above the TabBar (49 px plus the iOS safe area). */
+.bar {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(49px + env(safe-area-inset-bottom) + var(--space-3));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-highlight);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-on-highlight);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Computer (DESIGN « bureau-recettes »): 420 px at the right, stuck to the bottom of
+   the window while the grid scrolls. */
+@media (min-width: 1000px) {
+  .bar {
+    position: sticky;
+    left: auto;
+    right: auto;
+    bottom: var(--space-6);
+    align-self: flex-end;
+    width: 420px;
+    max-width: 100%;
+  }
+}

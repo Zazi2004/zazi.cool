@@ -289,9 +289,10 @@ func TestCA14CSRF(t *testing.T) {
 	}
 }
 
-// NF1: the CSP of habits, unchanged, on the page as on the API.
+// NF1: the CSP of habits, plus blob: images for the photo being cropped (T10), on the
+// page as on the API.
 func TestSecurityHeaders(t *testing.T) {
-	const wantCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+	const wantCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; " +
 		"font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; " +
 		"form-action 'self'; frame-ancestors 'none'"
 	for _, path := range []string{"/login", "/", "/healthz", "/api/session"} {

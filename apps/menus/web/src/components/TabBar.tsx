@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
+import { badgeLabel } from "../lib/selection";
 import { navigate, type Tab } from "../router";
 import styles from "./TabBar.module.css";
 
@@ -53,9 +54,10 @@ const tabs: { tab: Tab; href: string; label: string; icon: ReactNode }[] = [
 
 /**
  * The three tabs of spec §5: at the bottom of the screen on a phone, in the top bar
- * on a computer (from 1 000 px). The badge of « Courses » comes with T12.
+ * on a computer (from 1 000 px). « Courses » carries a badge with the number of selected
+ * recipes, hidden at 0.
  */
-export function TabBar({ current }: { current: Tab | null }) {
+export function TabBar({ current, selected }: { current: Tab | null; selected: number }) {
   function go(e: MouseEvent<HTMLAnchorElement>, href: string) {
     // Let the browser handle new-tab clicks; navigate in place otherwise.
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -75,6 +77,14 @@ export function TabBar({ current }: { current: Tab | null }) {
         >
           <span className={styles.icon}>{icon}</span>
           <span>{label}</span>
+          {tab === "shopping" && selected > 0 && (
+            <>
+              <span className={styles.badge} aria-hidden="true">
+                {selected}
+              </span>
+              <span className="visually-hidden">, {badgeLabel(selected)}</span>
+            </>
+          )}
         </a>
       ))}
     </nav>

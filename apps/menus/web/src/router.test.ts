@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { matchRoute, tabOf } from "./router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { matchRoute, navigate, setLeaveGuard, tabOf } from "./router";
 
 describe("matchRoute", () => {
   it.each([
@@ -43,5 +43,40 @@ describe("tabOf", () => {
     ["/nope", null],
   ])("%s → %s", (path, want) => {
     expect(tabOf(matchRoute(path))).toBe(want);
+  });
+});
+
+describe("navigate with a leave guard", () => {
+  function stubWindow() {
+    const pushState = vi.fn();
+    vi.stubGlobal("window", {
+      location: { pathname: "/recipes/1/edit" },
+      history: { pushState, replaceState: vi.fn() },
+      dispatchEvent: vi.fn(),
+    });
+    return pushState;
+  }
+
+  afterEach(() => {
+    setLeaveGuard(null);
+    vi.unstubAllGlobals();
+  });
+
+  it("stays when the guard says so, and tells it where the user was going", () => {
+    const pushState = stubWindow();
+    const guard = vi.fn(() => false);
+    setLeaveGuard(guard);
+    navigate("/shopping");
+    expect(guard).toHaveBeenCalledWith("/shopping");
+    expect(pushState).not.toHaveBeenCalled();
+  });
+
+  it("leaves when the guard allows it, or when forced", () => {
+    const pushState = stubWindow();
+    setLeaveGuard(() => true);
+    navigate("/shopping");
+    setLeaveGuard(() => false);
+    navigate("/ingredients", { force: true });
+    expect(pushState.mock.calls.map((c) => c[2])).toEqual(["/shopping", "/ingredients"]);
   });
 });

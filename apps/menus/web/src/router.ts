@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type MouseEvent } from "react";
 
 // A minimal client-side router: the app has a handful of routes and no need for a
 // library. The server answers index.html for every one of them.
@@ -57,8 +57,24 @@ export function tabOf(route: Route): Tab | null {
 
 const changeEvent = "menus:navigate";
 
-export function navigate(to: string, options: { replace?: boolean } = {}) {
+/**
+ * Asked before every navigation inside the app; returns false to stay (the recipe form
+ * with unsaved changes asks first). The browser's back button is not covered: it
+ * cannot be intercepted reliably (T8).
+ */
+export type LeaveGuard = (to: string) => boolean;
+
+let leaveGuard: LeaveGuard | null = null;
+
+/** Installs the guard, or removes it with null. */
+export function setLeaveGuard(guard: LeaveGuard | null) {
+  leaveGuard = guard;
+}
+
+/** `force` skips the guard: leaving after a save, or after « Quitter sans enregistrer ». */
+export function navigate(to: string, options: { replace?: boolean; force?: boolean } = {}) {
   if (to === window.location.pathname) return;
+  if (!options.force && leaveGuard && !leaveGuard(to)) return;
   if (options.replace) window.history.replaceState(null, "", to);
   else window.history.pushState(null, "", to);
   window.dispatchEvent(new Event(changeEvent));
@@ -76,4 +92,14 @@ function subscribe(onChange: () => void) {
 /** The current path, re-rendering the caller whenever it changes. */
 export function usePath(): string {
   return useSyncExternalStore(subscribe, () => window.location.pathname);
+}
+
+/**
+ * Click handler of an internal link: navigates without reloading the page, but leaves
+ * a modified click (new tab, new window…) to the browser.
+ */
+export function followLink(e: MouseEvent<HTMLAnchorElement>, to: string) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(to);
 }
