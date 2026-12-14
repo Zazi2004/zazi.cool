@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
   addExtra,
   ApiError,
@@ -13,7 +13,10 @@ import { CheckRow } from "../components/CheckRow";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { IconButton } from "../components/IconButton";
 import { Sheet } from "../components/Sheet";
+import { ShortcutSheet } from "../components/ShortcutSheet";
 import { Stepper } from "../components/Stepper";
+import { Toast, type ToastMessage } from "../components/Toast";
+import { shortcutName } from "../lib/shortcut";
 import {
   canSend,
   selection,
@@ -65,10 +68,11 @@ function messageOf(error: unknown): string {
  * recipes with their servings, the two lists to check, the free items and « Nouvelle
  * liste ». Every figure and every line comes from the server's ShoppingList (NF2); the
  * list is loaded again when the tab opens, since another device may have changed it
- * (CA12). Sending and copying come with T13: the buttons are only placed here.
+ * (CA12). « Envoyer vers Rappels » and « Copier la liste » use the server's shortcutUrl
+ * and exportText as they are (T13, F8).
  */
 export function ShoppingScreen() {
-  const { list, failed, error } = useSelection();
+  const { list, failed, error, pending } = useSelection();
   const [confirming, setConfirming] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState<string | null>(null);
@@ -125,7 +129,7 @@ export function ShoppingScreen() {
         </div>
       )}
 
-      {empty ? <EmptyState /> : <ListContent list={list} />}
+      {empty ? <EmptyState /> : <ListContent list={list} pending={pending} />}
 
       <Sheet
         open={confirming}
@@ -169,7 +173,33 @@ function EmptyState() {
   );
 }
 
-function ListContent({ list }: { list: ShoppingList }) {
+const copyFailed = "La copie n’a pas marché. Réessaie, ou envoie la liste vers Rappels.";
+
+function ListContent({ list, pending }: { list: ShoppingList; pending: boolean }) {
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [shortcutOpen, setShortcutOpen] = useState(false);
+  const hideToast = useCallback(() => setToast(null), []);
+
+  // Both read the list as the server last sent it; while a write is in flight the buttons
+  // are disabled (pending), so what leaves the app is always Go's text (NF2).
+  function send() {
+    // Not window.open: an app added to the home screen cannot open a new window on iOS.
+    window.location.href = list.shortcutUrl;
+  }
+
+  async function copy() {
+    setCopyError(null);
+    try {
+      // Called right in the tap: Safari only grants the clipboard during a user gesture.
+      // Undefined outside a secure context (plain http on another host than localhost).
+      await navigator.clipboard.writeText(list.exportText);
+      setToast((t) => ({ id: (t?.id ?? 0) + 1, text: "Liste copiée" }));
+    } catch {
+      setCopyError(copyFailed);
+    }
+  }
+
   function changeServings(recipe: ShoppingList["recipes"][number], servings: number) {
     // One request per tap; only the answer of the last one is applied (lib/selection).
     void selection.write(() => selectRecipe(recipe.recipeId, servings), {
@@ -194,6 +224,7 @@ function ListContent({ list }: { list: ShoppingList }) {
   }
 
   const sendable = canSend(list);
+  const ready = sendable && !pending;
 
   return (
     <>
@@ -272,8 +303,9 @@ function ListContent({ list }: { list: ShoppingList }) {
         </section>
       </div>
 
-      {/* Sending and copying are wired in T13. */}
       <div className={styles.actions}>
+        <Toast message={toast} onDone={hideToast} className={styles.toast} />
+        {copyError && <ErrorBanner>{copyError}</ErrorBanner>}
         {!sendable && (
           <p className={styles.nothing}>
             <svg
@@ -297,8 +329,9 @@ function ListContent({ list }: { list: ShoppingList }) {
           fullWidth
           size="md"
           className={styles.send}
-          disabled={!sendable}
+          disabled={!ready}
           icon={sendable ? <Icon d={sendPath} /> : undefined}
+          onClick={send}
         >
           Envoyer vers Rappels
         </Button>
@@ -306,7 +339,8 @@ function ListContent({ list }: { list: ShoppingList }) {
           variant="secondary"
           fullWidth
           size="md"
-          disabled={!sendable}
+          disabled={!ready}
+          onClick={() => void copy()}
           icon={
             sendable ? (
               <svg
@@ -328,10 +362,16 @@ function ListContent({ list }: { list: ShoppingList }) {
         >
           Copier la liste
         </Button>
-        <button type="button" className={styles.shortcut}>
+        <button type="button" className={styles.shortcut} onClick={() => setShortcutOpen(true)}>
           Configurer le Raccourci
         </button>
       </div>
+
+      <ShortcutSheet
+        open={shortcutOpen}
+        onClose={() => setShortcutOpen(false)}
+        name={shortcutName(list.shortcutUrl)}
+      />
     </>
   );
 }

@@ -116,6 +116,11 @@ export interface SelectionState {
   failed: boolean;
   /** Message of the last failed write, for the screen to show. */
   error: string | null;
+  /**
+   * A write is in flight: the list shows the tap, but its exportText and shortcutUrl still
+   * come from the previous answer. Sending and copying wait for the server's list.
+   */
+  pending: boolean;
 }
 
 export type WriteResult = { ok: true } | { ok: false; error: unknown };
@@ -139,7 +144,7 @@ export interface SelectionStore {
 const writeErrorMessage = "La liste de courses n'a pas été enregistrée. Réessaie.";
 
 export function createSelection(load: () => Promise<ShoppingList>): SelectionStore {
-  let state: SelectionState = { list: null, failed: false, error: null };
+  let state: SelectionState = { list: null, failed: false, error: null, pending: false };
   const listeners = new Set<() => void>();
   // Every request takes a ticket; only the answer of the last one changes the list.
   let last = 0;
@@ -170,7 +175,7 @@ export function createSelection(load: () => Promise<ShoppingList>): SelectionSto
     const before = state.list;
     const ticket = ++last;
     writing++;
-    set({ error: null, list: optimistic && before ? optimistic(before) : before });
+    set({ error: null, pending: true, list: optimistic && before ? optimistic(before) : before });
     let result: WriteResult;
     try {
       const list = await request();
@@ -186,6 +191,7 @@ export function createSelection(load: () => Promise<ShoppingList>): SelectionSto
       }
     } finally {
       writing--;
+      if (writing === 0) set({ pending: false });
     }
     // After a failure, the server's list tells what was really saved.
     if (!result.ok && ticket === last) void refresh();

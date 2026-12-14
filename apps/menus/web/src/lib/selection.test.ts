@@ -147,6 +147,23 @@ describe("createSelection", () => {
     expect(store.get().list?.exportText).toBe("Riz — 300 g");
   });
 
+  it("is pending while a write is in flight, so the stale export text is not sent", async () => {
+    const store = createSelection(async () => list([], "Riz — 300 g"));
+    await store.refresh();
+    expect(store.get().pending).toBe(false);
+    const first = deferred<ShoppingList>();
+    const second = deferred<ShoppingList>();
+    const one = store.write(() => first.promise);
+    const two = store.write(() => second.promise);
+    expect(store.get().pending).toBe(true);
+    first.resolve(list([], "old"));
+    await one;
+    expect(store.get().pending).toBe(true);
+    second.reject(new ApiError(0, "network", "Impossible de joindre le serveur. Réessaie."));
+    await two;
+    expect(store.get().pending).toBe(false);
+  });
+
   it("keeps only the answer of the last request (last answer wins)", async () => {
     const store = createSelection(async () => list([[1, 2]]));
     await store.refresh();
