@@ -13,6 +13,9 @@ export const APLAT = [
   "#A0322A",
 ] as const;
 
+/** The initial on every flat color: white, in both themes. */
+export const APLAT_TEXT = "#FFFFFF";
+
 export function aplatColor(title: string): string {
   const sum = [...title].reduce((s, ch) => s + ch.charCodeAt(0), 0);
   return APLAT[sum % APLAT.length] ?? APLAT[0];

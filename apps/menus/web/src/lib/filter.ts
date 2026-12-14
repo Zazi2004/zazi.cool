@@ -58,7 +58,8 @@ export function noResultText(
     };
   }
   return {
-    title: `Aucune recette pour « ${q} »`,
+    // Non-breaking spaces keep the quotes with the query (French typography).
+    title: `Aucune recette pour «\u00a0${q}\u00a0»`,
     detail:
       tags.length === 0
         ? "Vérifie l’orthographe."

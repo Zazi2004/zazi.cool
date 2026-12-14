@@ -66,7 +66,7 @@ describe("allTags", () => {
 describe("noResultText", () => {
   it("gives the text of the mock-up", () => {
     expect(noResultText(" tartiflette ", ["four"])).toEqual({
-      title: "Aucune recette pour « tartiflette »",
+      title: "Aucune recette pour «\u00a0tartiflette\u00a0»",
       detail: "Avec l’étiquette four. Vérifie l’orthographe ou retire des étiquettes.",
     });
   });
