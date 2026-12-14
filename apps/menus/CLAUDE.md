@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 et T3 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1, T3 et T4 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -188,3 +188,45 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
     `1 kg` ; 1 049 g → 1 050 → `1,1 kg` (double arrondi assumé) ;
   - pluriel à partir de 2 : `1,5 pièce`, `1,5 pincée`, `2 pincées` ; « c. à soupe » et
     « c. à café » invariables ; jamais de `,0`.
+
+## Catalogue d'ingrédients (T4)
+
+- **Schéma** (`migrations/002_recipes.sql`) : `ingredients`, `tags`, `recipes` (sans
+  `photo_id`, ajouté en T9), `recipe_ingredients` (pk `recipe_id, position` ; `ingredient_id`
+  en `ON DELETE RESTRICT` ; `check` sur la liste des unités et « `unit` non nul si et
+  seulement si `quantity` non nul ») et `recipe_tags` (cascade des deux côtés). Les colonnes
+  `*_key` sont uniques et calculées en Go par `recipe.Key`. Index sur
+  `recipe_ingredients (ingredient_id)` et `recipe_tags (tag_id)`.
+- **Domaine** (`internal/recipe/ingredient.go`) : `Ingredient` (`UsedBy` = recettes
+  distinctes), `IngredientPatch` (champs pointeurs : `nil` = inchangé), erreurs
+  `ErrNotFound`, `ErrNameTaken`, `ErrInUse`, `ValidationError`. `IngredientName` normalise
+  les espaces, garde la casse saisie et exige 1 à 60 caractères (points de code).
+- **Store** (`internal/store/ingredients.go`) : `ListIngredients` trie par `name_key` et
+  compte `usedBy` dans la même requête (sous-requête corrélée) ; `CreateIngredient` renvoie
+  l'ingrédient existant avec `ErrNameTaken` sur l'erreur `23505` ; `UpdateIngredient` fait
+  un seul `UPDATE … COALESCE` (renommer « oignon » en « Oignon » garde la même clé sur la
+  même ligne, donc passe) ; `DeleteIngredient` supprime seulement si aucune ligne de recette
+  ne l'utilise (`ErrInUse` sinon, la contrainte `RESTRICT` `23503` sert de filet).
+- **API** (`internal/server/ingredients.go`) : `GET /api/ingredients` → `Ingredient[]`
+  (jamais `null`) ; `POST` `{name, pantry?}` → `201` ou `409`
+  `{"error":"ingredient_exists","message","ingredient"}` (CA6) ; `PATCH /{id}`
+  `{name?, pantry?}` → `Ingredient`, `409 ingredient_exists` si la clé est à un autre ;
+  `DELETE /{id}` → `204`, `409 ingredient_in_use` ; nom invalide → `422 invalid_ingredient` ;
+  id non numérique ou inconnu → `404`. Goldens : `ingredient.json`, `ingredient-list.json`.
+  Les tests serveur utilisent un faux catalogue en mémoire (`fakeIngredients`, intégré à
+  `fakeStore`).
+- **Front** : `lib/fold.ts` (clé du front, alignée sur `recipe.Key` : créée ici plutôt
+  qu'en T6, qui la réutilise ; vérifiée contre `golden/fold.json` de T3) ;
+  `lib/ingredients.ts` (`sections` : lettre = première lettre de la clé en majuscule, l'ordre
+  reste celui du serveur ; `search` ; `usageLabel`). Composants `SearchField` (bouton
+  « Effacer la recherche » qui rend le focus au champ) et `Switch` (`role="switch"`, case
+  masquée, focus sur la piste ; passer un `aria-label` qui commence par le libellé visible
+  quand il est ambigu : « Placard : Cumin »).
+- **Écran** (`screens/IngredientsScreen.tsx`) : bascule et suppression envoient la requête
+  puis affichent la réponse (pas d'optimisme) ; une erreur s'affiche en `ErrorBanner` en haut
+  de la liste, et un `409` à la suppression recharge la liste. Renommage : une ligne à la
+  fois, Entrée valide, Échap annule, nom identique = fermeture sans requête, erreur sous le
+  champ ; après succès, la liste est rechargée (l'ordre peut changer) et le focus revient sur
+  le nom. Suppression sans confirmation : l'ingrédient n'est utilisé nulle part et se recrée
+  depuis le formulaire. Sur ordinateur, la liste est limitée à 720 px. Le lien « Se
+  déconnecter » reste en bas de l'écran.

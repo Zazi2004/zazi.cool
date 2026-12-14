@@ -12,3 +12,16 @@ export interface ApiErrorBody {
 export interface Session {
   authenticated: boolean;
 }
+
+/** An entry of the ingredient catalogue; usedBy counts the recipes that use it. */
+export interface Ingredient {
+  id: number;
+  name: string;
+  pantry: boolean;
+  usedBy: number;
+}
+
+/** 409 of POST /api/ingredients: the name is taken, `ingredient` is the existing one (CA6). */
+export interface IngredientExistsBody extends ApiErrorBody {
+  ingredient: Ingredient;
+}

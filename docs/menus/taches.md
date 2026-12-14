@@ -48,8 +48,8 @@ Structure de `DESIGN.md` §2 (`web/src/components/`, `web/src/screens/`, `web/sr
 | Tâche | Crée |
 |-------|------|
 | T1 | `styles/tokens.css`, `styles/global.css`, police, `Button`, `IconButton`, `TextField`, `ErrorBanner`, `TabBar` (sans pastille), coquille d'app (`App.tsx`), `LoginScreen`, routeur, client API |
-| T4 | `SearchField`, `Switch`, `IngredientsScreen` |
-| T6 | `lib/aplatColor.ts`, `lib/fold.ts`, `RecipeImage`, `RecipeCard` (sans bouton +), `Chip`, `RecipesScreen` |
+| T4 | `SearchField`, `Switch`, `IngredientsScreen`, `lib/fold.ts` (avancé de T6 pour la recherche) |
+| T6 | `lib/aplatColor.ts`, `RecipeImage`, `RecipeCard` (sans bouton +), `Chip`, `RecipesScreen` |
 | T7 | `Stepper`, `Sheet`, `Tag`, `IngredientList`, `MacrosBlock`, `RecipeScreen` |
 | T8 | `TopBar`, `IngredientRowEditor`, `IngredientSheet`, `StepEditor`, `RecipeFormScreen`, `lib/quantity.ts` |
 | T10 | `PhotoField`, `CropScreen` |
@@ -471,15 +471,15 @@ Spec §4 « Ingrédient (catalogue) », §5 « Ingrédients », §7 (routes `/ap
 - `PATCH` ne modifie que les champs présents (`name?`, `pantry?`).
 
 ### Critères de fin
-- [ ] Tests store (intégration) : création, doublon « Oignon » / « oignon » →
+- [x] Tests store (intégration) : création, doublon « Oignon » / « oignon » →
       `ErrNameTaken` avec l'existant, renommage, `usedBy` (recette insérée directement en
       SQL dans le test), suppression refusée si utilisé.
-- [ ] Tests serveur en table : `CA6` (API) : `POST` « Oignon » alors qu'« oignon » existe →
+- [x] Tests serveur en table : `CA6` (API) : `POST` « Oignon » alors qu'« oignon » existe →
       `409` + `ingredient` ; `DELETE` d'un ingrédient utilisé → `409` ; nom vide ou de 61
       caractères → `422` ; sans session → `401`.
-- [ ] Goldens `ingredient.json`, `ingredient-list.json` vérifiés côté TS.
-- [ ] Manuel : page Ingrédients conforme aux trois maquettes, clair et sombre, 360 px.
-- [ ] `apps/menus/CLAUDE.md` : section « Catalogue d'ingrédients ».
+- [x] Goldens `ingredient.json`, `ingredient-list.json` vérifiés côté TS.
+- [x] Manuel : page Ingrédients conforme aux trois maquettes, clair et sombre, 360 px.
+- [x] `apps/menus/CLAUDE.md` : section « Catalogue d'ingrédients ».
 
 ---
 
