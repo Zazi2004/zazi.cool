@@ -110,12 +110,15 @@ func (h *handler) sameOrigin(next http.Handler) http.Handler {
 }
 
 // jsonOnly refuses a request body that is not declared as JSON. A request
-// without a body, such as the logout, needs no Content-Type.
+// without a body, such as the logout, needs no Content-Type. Menus only: the photo
+// upload (POST /api/photos) is multipart/form-data.
 func (h *handler) jsonOnly(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !isSafeMethod(r.Method) && r.ContentLength != 0 {
 			mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-			if err != nil || mediaType != "application/json" {
+			photoUpload := r.Method == http.MethodPost && r.URL.Path == "/api/photos" &&
+				mediaType == "multipart/form-data"
+			if err != nil || (mediaType != "application/json" && !photoUpload) {
 				writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type",
 					"Le corps de la requête doit être du JSON.")
 				return

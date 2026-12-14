@@ -1,0 +1,174 @@
+.screen {
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-5) var(--space-8);
+}
+
+/* Phone: title and « + » on one line, the search under them. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px var(--space-3);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.search {
+  order: 1;
+  flex: 1 0 100%;
+}
+
+.plus {
+  width: 48px;
+  height: 48px;
+}
+
+.newButton {
+  display: none;
+}
+
+/* Phone: one line of chips that scrolls sideways, up to the edges of the screen. */
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  margin: var(--space-3) calc(-1 * var(--space-5)) 0;
+  padding: 0 var(--space-5) 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cards of a row keep the same height, whatever the length of their title. */
+.grid > li {
+  display: grid;
+}
+
+.text {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* First use: two dashed cards, a title, a text and the main button. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 480px;
+  padding-top: var(--space-10);
+}
+
+.emptyCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.emptyCards > div {
+  aspect-ratio: 4 / 3;
+  border: var(--border-width) dashed var(--color-border);
+}
+
+.emptyTitle {
+  font-size: 28px;
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+}
+
+.empty .text {
+  font-size: var(--font-size-lg);
+}
+
+.noResult {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding-top: 48px;
+}
+
+.noResultTitle {
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-black);
+  line-height: 1.15;
+}
+
+/* Computer (DESIGN « bureau-recettes »): title, search and « Nouvelle recette » on one
+   line, chips that wrap, as many 210 px columns as fit. */
+@media (min-width: 1000px) {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-8) 0 var(--space-10);
+  }
+
+  .head {
+    gap: var(--space-4);
+  }
+
+  .title {
+    flex: 1 1 200px;
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .search {
+    order: 0;
+    flex: 0 1 380px;
+    min-width: 240px;
+  }
+
+  .plus {
+    display: none;
+  }
+
+  .newButton {
+    display: inline-flex;
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+  }
+
+  .loadError,
+  .noResult,
+  .empty {
+    margin-top: 0;
+  }
+}

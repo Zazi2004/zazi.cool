@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type MouseEvent } from "react";
 
 // A minimal client-side router: the app has a handful of routes and no need for a
 // library. The server answers index.html for every one of them.
@@ -76,4 +76,14 @@ function subscribe(onChange: () => void) {
 /** The current path, re-rendering the caller whenever it changes. */
 export function usePath(): string {
   return useSyncExternalStore(subscribe, () => window.location.pathname);
+}
+
+/**
+ * Click handler of an internal link: navigates without reloading the page, but leaves
+ * a modified click (new tab, new window…) to the browser.
+ */
+export function followLink(e: MouseEvent<HTMLAnchorElement>, to: string) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(to);
 }
