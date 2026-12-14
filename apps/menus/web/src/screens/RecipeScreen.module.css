@@ -1,5 +1,6 @@
 .screen {
-  padding-bottom: var(--space-8);
+  /* Room for the selection bar fixed above the TabBar (56 px button, 12 px around). */
+  padding-bottom: calc(56px + 2 * var(--space-3) + var(--space-8));
 }
 
 /* Phone: one column, the image from edge to edge with its buttons on it. */
@@ -68,6 +69,18 @@
 
 .servings {
   padding: 6px 0;
+}
+
+/* Phone: the selection button is fixed above the TabBar (DESIGN « fiche-clair »). */
+.selectBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(49px + env(safe-area-inset-bottom));
+  z-index: 5;
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .section {
@@ -215,6 +228,23 @@
     padding: var(--space-4);
     border: var(--border-width) solid var(--color-border);
     background: var(--color-surface-2);
+  }
+
+  /* Computer: in the box of the servings, at the right (DESIGN « bureau-fiche »). */
+  .selectBar {
+    position: static;
+    flex: 1 1 260px;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0;
+    border-top: none;
+    background: transparent;
+  }
+
+  .selectBar .selectButton {
+    width: auto;
+    min-height: 48px;
+    box-shadow: var(--shadow-hard);
   }
 
   .actions {

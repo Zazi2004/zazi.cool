@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { listRecipes } from "../api";
+import { listRecipes, selectRecipe, unselectRecipe } from "../api";
 import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { IconButton } from "../components/IconButton";
 import { RecipeCard } from "../components/RecipeCard";
 import { SearchField } from "../components/SearchField";
+import { SelectionBar } from "../components/SelectionBar";
 import { allTags, filterRecipes, noResultText } from "../lib/filter";
+import {
+  selectedServings,
+  selection,
+  useSelection,
+  withoutRecipe,
+  withRecipe,
+} from "../lib/selection";
 import { navigate } from "../router";
 import type { RecipeSummary } from "../types";
 import styles from "./RecipesScreen.module.css";
@@ -38,7 +46,8 @@ function PlusIcon({ size }: { size: number }) {
 /**
  * The « Recettes » tab (spec §5, DESIGN §4 « Recettes » and « Bureau »): the grid of
  * every recipe, filtered on the front by the search (title without case nor accents)
- * and the tag chips (all selected tags, AND).
+ * and the tag chips (all selected tags, AND). The + / ✓ of a card adds the recipe to
+ * the shopping selection at its own servings, or removes it.
  */
 export function RecipesScreen() {
   const [list, setList] = useState<RecipeSummary[] | null>(null);
@@ -46,6 +55,7 @@ export function RecipesScreen() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<readonly string[]>([]);
   const title = useRef<HTMLHeadingElement>(null);
+  const { list: shopping, error: selectionError } = useSelection();
 
   async function load() {
     setLoadFailed(false);
@@ -71,6 +81,19 @@ export function RecipesScreen() {
     setSelected((prev) => (pressed ? [...prev, tag] : prev.filter((t) => t !== tag)));
   }
 
+  function toggleSelected(recipe: RecipeSummary) {
+    if (selectedServings(shopping, recipe.id) === undefined) {
+      const entry = { recipeId: recipe.id, title: recipe.title, servings: recipe.servings };
+      void selection.write(() => selectRecipe(recipe.id), {
+        optimistic: (l) => withRecipe(l, entry),
+      });
+    } else {
+      void selection.write(() => unselectRecipe(recipe.id), {
+        optimistic: (l) => withoutRecipe(l, recipe.id),
+      });
+    }
+  }
+
   function clearAll() {
     setQuery("");
     setSelected([]);
@@ -83,10 +106,11 @@ export function RecipesScreen() {
   // The chips in the order of the list, whatever the order they were pressed in.
   const active = tags.filter((t) => selected.includes(t));
   const shown = list && filterRecipes(list, query, active);
+  const selectedCount = shopping?.recipes.length ?? 0;
   const noResult = shown !== null && !empty && shown.length === 0 && noResultText(query, active);
 
   return (
-    <div className={styles.screen}>
+    <div className={[styles.screen, selectedCount > 0 && styles.withBar].filter(Boolean).join(" ")}>
       <div className={styles.head}>
         <h1 ref={title} tabIndex={-1} className={styles.title}>
           Recettes
@@ -127,6 +151,12 @@ export function RecipesScreen() {
               onToggle={(pressed) => toggleTag(tag, pressed)}
             />
           ))}
+        </div>
+      )}
+
+      {selectionError && (
+        <div className={styles.loadError}>
+          <ErrorBanner>{selectionError}</ErrorBanner>
         </div>
       )}
 
@@ -190,7 +220,11 @@ export function RecipesScreen() {
         <ul className={styles.grid}>
           {shown.map((recipe) => (
             <li key={recipe.id}>
-              <RecipeCard recipe={recipe} />
+              <RecipeCard
+                recipe={recipe}
+                selected={selectedServings(shopping, recipe.id) !== undefined}
+                onToggle={() => toggleSelected(recipe)}
+              />
             </li>
           ))}
         </ul>
@@ -203,6 +237,8 @@ export function RecipesScreen() {
             : `${shown.length} recette${shown.length > 1 ? "s" : ""} sur ${list.length}`}
         </p>
       )}
+
+      {selectedCount > 0 && <SelectionBar count={selectedCount} />}
     </div>
   );
 }

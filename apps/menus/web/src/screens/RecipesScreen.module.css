@@ -2,6 +2,11 @@
   padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-5) var(--space-8);
 }
 
+/* Phone: room for the SelectionBar (56 px, 12 px above the TabBar, its shadow). */
+.withBar {
+  padding-bottom: calc(56px + var(--space-3) + var(--space-8));
+}
+
 /* Phone: title and « + » on one line, the search under them. */
 .head {
   display: flex;
@@ -126,6 +131,10 @@
     flex-direction: column;
     gap: var(--space-5);
     padding: var(--space-8) 0 var(--space-10);
+  }
+
+  .withBar {
+    padding-bottom: var(--space-6);
   }
 
   .head {

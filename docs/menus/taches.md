@@ -1033,13 +1033,13 @@ deux sans maquette), « Courses » (`courses-clair`, `-sombre`, `-rien`, `-nouve
   Courses et au retour de l'app au premier plan (`visibilitychange`).
 
 ### Critères de fin
-- [ ] Tests Vitest : libellé du bouton de la fiche (trois états) ; application des réponses
+- [x] Tests Vitest : libellé du bouton de la fiche (trois états) ; application des réponses
       (dernière gagnante, restauration en cas d'erreur).
-- [ ] Manuel `CA9` et `CA11` depuis l'écran ; `CA3` (supprimer une recette sélectionnée la
+- [x] Manuel `CA9` et `CA11` depuis l'écran ; `CA3` (supprimer une recette sélectionnée la
       retire de Courses et de la pastille) ; `CA12` (ordinateur puis téléphone).
-- [ ] Manuel : six maquettes Courses, états de la fiche, barre et pastille, clair et sombre,
+- [x] Manuel : six maquettes Courses, états de la fiche, barre et pastille, clair et sombre,
       360 px, clavier.
-- [ ] `apps/menus/CLAUDE.md` : section « Sélection et Courses (écran) ».
+- [x] `apps/menus/CLAUDE.md` : section « Sélection et Courses (écran) ».
 
 ---
 

@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  addExtra,
   ApiError,
+  clearShopping,
   createIngredient,
   deleteRecipe,
   getRecipe,
   hasSession,
   login,
+  selectRecipe,
+  setItemChecked,
+  unselectRecipe,
   updateRecipe,
 } from "./api";
 
@@ -154,5 +159,60 @@ describe("updateRecipe", () => {
     expect(path).toBe("/api/recipes/3");
     expect(init.method).toBe("PUT");
     expect(init.body).toBe(JSON.stringify(input));
+  });
+});
+
+describe("shopping", () => {
+  function call(fetchMock: ReturnType<typeof stubFetch>) {
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    return { path, method: init.method, body: init.body };
+  }
+
+  it("selects a recipe at its own servings with an empty object", async () => {
+    const fetchMock = stubFetch(Response.json({}));
+    await selectRecipe(3);
+    expect(call(fetchMock)).toEqual({ path: "/api/shopping/recipes/3", method: "PUT", body: "{}" });
+  });
+
+  it("selects a recipe for some servings", async () => {
+    const fetchMock = stubFetch(Response.json({}));
+    await selectRecipe(3, 6);
+    expect(call(fetchMock).body).toBe(JSON.stringify({ servings: 6 }));
+  });
+
+  it("sends the other writes to their routes", async () => {
+    let fetchMock = stubFetch(Response.json({}));
+    await unselectRecipe(3);
+    expect(call(fetchMock)).toMatchObject({ path: "/api/shopping/recipes/3", method: "DELETE" });
+    fetchMock = stubFetch(Response.json({}));
+    await setItemChecked(5, false);
+    expect(call(fetchMock)).toEqual({
+      path: "/api/shopping/items/5",
+      method: "PUT",
+      body: JSON.stringify({ checked: false }),
+    });
+    fetchMock = stubFetch(Response.json({}));
+    await addExtra("Papier toilette");
+    expect(call(fetchMock)).toEqual({
+      path: "/api/shopping/extras",
+      method: "POST",
+      body: JSON.stringify({ label: "Papier toilette" }),
+    });
+    fetchMock = stubFetch(Response.json({}));
+    await clearShopping();
+    expect(call(fetchMock)).toMatchObject({ path: "/api/shopping", method: "DELETE" });
+  });
+
+  it("gives the server's message of an invalid extra", async () => {
+    stubFetch(
+      Response.json(
+        { error: "invalid_extra", message: "Un article fait de 1 à 80 caractères." },
+        { status: 422 },
+      ),
+    );
+    await expect(addExtra("")).rejects.toMatchObject({
+      code: "invalid_extra",
+      message: "Un article fait de 1 à 80 caractères.",
+    });
   });
 });

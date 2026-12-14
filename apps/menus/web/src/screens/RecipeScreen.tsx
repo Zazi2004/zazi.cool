@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ApiError, deleteRecipe, getRecipe } from "../api";
+import { ApiError, deleteRecipe, getRecipe, selectRecipe, unselectRecipe } from "../api";
 import { Button } from "../components/Button";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { IconButton } from "../components/IconButton";
@@ -11,6 +11,14 @@ import { Sheet } from "../components/Sheet";
 import { Stepper } from "../components/Stepper";
 import { TagList } from "../components/Tag";
 import { latest } from "../lib/latest";
+import {
+  selectedServings,
+  selection,
+  selectionButton,
+  useSelection,
+  withoutRecipe,
+  withRecipe,
+} from "../lib/selection";
 import { followLink, navigate } from "../router";
 import type { Recipe } from "../types";
 import styles from "./RecipeScreen.module.css";
@@ -48,11 +56,15 @@ function Icon({ d, size = 20 }: { d: string; size?: number }) {
 const backPath = "M15 5l-7 7 7 7";
 const editPath = "M4 20h4L19 9l-4-4L4 16z";
 const trashPath = "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13";
+const plusPath = "M12 5v14M5 12h14";
+const checkPath = "M5 12.5l4.5 4.5L19 7.5";
 
 /**
  * A recipe page (spec §5 « Fiche recette », DESIGN §4 « Fiche recette » and « Bureau »).
  * The Stepper asks the server for the quantities of each number of servings (NF2) and
- * applies only the answer of the last request; the stored recipe never changes.
+ * applies only the answer of the last request; the stored recipe never changes. The
+ * selection button adds the recipe to the shopping list at the servings shown, removes
+ * it, or saves new servings (three states, `selectionButton`).
  */
 export function RecipeScreen({ id }: { id: number }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -65,6 +77,7 @@ export function RecipeScreen({ id }: { id: number }) {
   const requests = useRef(latest());
   // The servings the shown lines are for: where the Stepper goes back after a failure.
   const shownServings = useRef(0);
+  const { list: shopping, error: selectionError } = useSelection();
 
   function show(recipe: Recipe) {
     shownServings.current = recipe.shownServings;
@@ -105,16 +118,22 @@ export function RecipeScreen({ id }: { id: number }) {
     }
   }
 
+  function leaveDeleted() {
+    // The server removed the recipe from the selection too (CA3): the badge must follow.
+    void selection.refresh();
+    navigate("/");
+  }
+
   async function confirmDelete() {
     setDeleting(true);
     setDeleteError(null);
     try {
       await deleteRecipe(id);
-      navigate("/");
+      leaveDeleted();
     } catch (err) {
       // Already gone (deleted from another device): the result is the one wanted.
       if (err instanceof ApiError && err.status === 404) {
-        navigate("/");
+        leaveDeleted();
         return;
       }
       setDeleteError(
@@ -145,6 +164,19 @@ export function RecipeScreen({ id }: { id: number }) {
 
   const { recipe } = load;
   const edit = () => navigate(`/recipes/${recipe.id}/edit`);
+  const button = selectionButton(selectedServings(shopping, recipe.id), servings);
+  function toggleSelection() {
+    if (button.action === "remove") {
+      void selection.write(() => unselectRecipe(recipe.id), {
+        optimistic: (l) => withoutRecipe(l, recipe.id),
+      });
+      return;
+    }
+    const entry = { recipeId: recipe.id, title: recipe.title, servings };
+    void selection.write(() => selectRecipe(recipe.id, entry.servings), {
+      optimistic: (l) => withRecipe(l, entry),
+    });
+  }
   const askDelete = () => {
     setDeleteError(null);
     setConfirming(true);
@@ -193,7 +225,7 @@ export function RecipeScreen({ id }: { id: number }) {
           <h1 className={styles.title}>{recipe.title}</h1>
           <TagList tags={recipe.tags} />
 
-          {/* T12 adds the selection button to this box on a computer. */}
+          {/* On a phone, the selection button is fixed above the TabBar. */}
           <div className={styles.servings}>
             <Stepper
               label="Portions"
@@ -203,8 +235,22 @@ export function RecipeScreen({ id }: { id: number }) {
               max={MAX_SERVINGS}
               onChange={changeServings}
             />
+            <div className={styles.selectBar}>
+              <Button
+                className={styles.selectButton}
+                variant={button.variant}
+                aria-pressed={button.pressed}
+                icon={button.action === "add" ? <Icon d={plusPath} /> : undefined}
+                fullWidth
+                onClick={toggleSelection}
+              >
+                {button.label}
+                {button.check && <Icon d={checkPath} />}
+              </Button>
+            </div>
           </div>
           {scaleError && <ErrorBanner>{scaleErrorMessage}</ErrorBanner>}
+          {selectionError && <ErrorBanner>{selectionError}</ErrorBanner>}
 
           {recipe.ingredients.length > 0 && (
             <section className={styles.section} aria-labelledby="ingredients-title">
