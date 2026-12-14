@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T7, T9 et T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T9 et T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -338,6 +338,64 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   `getRecipe` / `deleteRecipe` dans `api.test.ts`. Vérifié à la main : `CA8` (4 → 6 :
   « 300 g », « 2 pièces », « 1,5 c. à soupe » ; rechargement → 4), réponse lente ignorée,
   suppression, Échap, 360 / 390 / 1 280 px, clair et sombre, aucune violation CSP.
+
+## Formulaire recette (T8)
+
+- **Écran** (`screens/RecipeFormScreen.tsx`, routes `/recipes/new` et `/recipes/{id}/edit`,
+  `key` dans `App.tsx`) : charge en parallèle `GET /api/ingredients`, `GET /api/recipes`
+  (étiquettes connues, `allTags`) et, en modification, la recette (`404` → message et lien
+  vers Recettes). `TopBar` (« Annuler », titre), emplacement photo inactif (T10), Titre,
+  `Stepper` des portions, `TagField`, ingrédients (`IngredientRowEditor` + feuille), étapes
+  (`StepEditor`), macros repliées (`aria-expanded` ; dépliées si la recette en a déjà),
+  barre « Enregistrer » fixe avec la safe area. Sur téléphone, la `TabBar` est masquée dans
+  le formulaire (sa place est prise par « Enregistrer ») ; à partir de 1 000 px, colonne
+  centrée de 720 px. Après succès : `navigate('/recipes/{id}', {force, replace})`.
+- **État** (`lib/recipeForm.ts`, pur) : `RecipeForm` (lignes et étapes avec une `key` stable
+  pour React), `formFromRecipe`, `toInput` (→ `RecipeInput` dans l'ordre affiché ; lignes
+  sans ingrédient ignorées, unité `null` sans quantité, étapes vides retirées, titre vide
+  refusé localement, macro non numérique refusée), `isModified` (JSON sans les clés ; l'unité
+  gardée sur une ligne sans quantité ne compte pas), `move`, `addTag` (espaces normalisés,
+  doublon par `fold`, 10 au plus).
+- **Erreurs** : `422 invalid_recipe` → le message de Go s'affiche sous la section concernée,
+  trouvée par `fieldOf(message)` (motifs « Ligne N : », « étape », « étiquette », « titre »,
+  « portions », « macros » ; sinon au-dessus d'« Enregistrer ») : l'API reste inchangée, et
+  un nouveau message Go doit garder un de ces mots ou tombera en erreur générale. `409
+  title_taken` → sous le titre, focus sur le champ. Réseau ou `5xx` → au-dessus
+  d'« Enregistrer ».
+- **Lignes d'ingrédients** : la ligne entière est un bouton qui ouvre `IngredientSheet` ; la
+  quantité affichée est celle saisie (`quantityLabel`, sans arrondi ni passage en kg : on
+  édite la valeur enregistrée). « Ajouter un ingrédient » ajoute une ligne vide et ouvre la
+  feuille ; fermée sans ingrédient, la ligne disparaît. La feuille ne modifie le formulaire
+  qu'à « Valider » ; focus initial sur Quantité.
+- **Saisie de quantité** (`lib/quantity.ts`, exception NF2) : `parseQuantity` (`1,5`, `1.5`,
+  `,5`, `1/2`, `1 1/2`, espaces ; vide → `null` ; `0` et négatif → « supérieure à 0 » ;
+  `1/0`, texte, `1e3`, `½` → format). Bornes et décimales restent à Go. `units` : grille
+  3 × 3 et libellés ; `quantityText` (virgule, 3 décimales au plus).
+- **Ingrédient** : `Combobox` (ARIA 1.2, premier choix surligné) sur `suggest` (`fold`,
+  8 propositions) ; « Créer « … » » seulement si aucun nom n'a la même clé (CA6). Créer
+  appelle `createIngredient` (`pantry: false`), qui renvoie l'ingrédient existant sur `409
+  ingredient_exists` ; un nom tapé en entier sans le choisir dans la liste est retrouvé par
+  sa clé à « Valider ».
+- **Étiquettes** (`TagField`) : puces « Retirer l'étiquette X », même `Combobox` sans
+  surlignage automatique (Entrée crée le texte tapé ; ↓ puis Entrée choisit une proposition),
+  champ désactivé à 10.
+- **Quitter** : `setLeaveGuard` (`router.ts`) intercepte toute navigation de l'app
+  (« Annuler », onglets, logo) tant que le formulaire est modifié et ouvre la `Sheet`
+  « Quitter sans enregistrer ? » (« Continuer à modifier » a le focus) ; `navigate(to,
+  {force: true})` passe outre. Rechargement et fermeture de l'onglet : `beforeunload`
+  (texte du navigateur). **Le bouton retour du navigateur n'est pas intercepté** (impossible
+  de façon fiable avec `popstate`) : les modifications sont alors perdues.
+- **Composants** : `TopBar`, `Combobox`, `TagField`, `IngredientRowEditor`,
+  `IngredientSheet`, `StepEditor` ; `Sheet` gagne `closeLabel` (bouton ×) et `dialogRef`,
+  `Stepper` `groupLabel` et `labelClassName`, `TextField` `ref`. `ApiError` porte le corps
+  de la réponse (`body`).
+- **Tests** : `quantity.test.ts`, `suggest.test.ts` (dont `CA6`), `recipeForm.test.ts`,
+  `createIngredient` / `updateRecipe` dans `api.test.ts`, garde de sortie dans
+  `router.test.ts`. Vérifié à la main : `CA1` (titre, deux étiquettes, quatre lignes dont un
+  ingrédient créé, deux étapes), `CA2` (étapes permutées, étiquette retirée, titre changé),
+  `CA6` (« Oignon » propose « oignon », sans « Créer »), titre vide, titre pris, macro
+  invalide, quantité `1/0`, feuille « Quitter », 360 / 390 / 1 280 px, clair et sombre,
+  aucune violation CSP.
 
 ## Photos (API, T9)
 

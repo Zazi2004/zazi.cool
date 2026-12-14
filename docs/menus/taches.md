@@ -726,14 +726,14 @@ F1, F3, CA1, CA2, CA6. DESIGN D§2, D§3, **D§5 (lignes d'ingrédients)**, D§4
 - Tous les champs en `font-size` ≥ 16 px.
 
 ### Critères de fin
-- [ ] `quantity.test.ts` : tous les formats ci-dessus, en table.
-- [ ] `recipeForm.test.ts` : conversion vers `RecipeInput` (unité `null` sans quantité,
+- [x] `quantity.test.ts` : tous les formats ci-dessus, en table.
+- [x] `recipeForm.test.ts` : conversion vers `RecipeInput` (unité `null` sans quantité,
       positions dans l'ordre affiché), détection des modifications, réordonnancement.
-- [ ] Manuel `CA1` de bout en bout depuis l'écran, puis `CA2` (ajouter une ligne, permuter
+- [x] Manuel `CA1` de bout en bout depuis l'écran, puis `CA2` (ajouter une ligne, permuter
       deux étapes, retirer une étiquette) ; `CA6` : taper « oignon » propose « Oignon » ;
       créer « Oignon » alors qu'« oignon » existe sélectionne l'existant.
-- [ ] Manuel : sept maquettes reproduites, clair et sombre, 360 px, au clavier seul.
-- [ ] `apps/menus/CLAUDE.md` : section « Formulaire recette ».
+- [x] Manuel : sept maquettes reproduites, clair et sombre, 360 px, au clavier seul.
+- [x] `apps/menus/CLAUDE.md` : section « Formulaire recette ».
 
 ---
 
