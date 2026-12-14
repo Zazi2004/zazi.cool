@@ -9,7 +9,10 @@ interface StepperProps {
   label: string;
   /** Singular unit read after the value (« portion »); an « s » is added from 2. */
   unitLabel: string;
+  /** Name of the group, when it says more than the label (« Portions, de 1 à 50 »). */
+  groupLabel?: string;
   className?: string;
+  labelClassName?: string;
 }
 
 function MinusIcon() {
@@ -52,14 +55,24 @@ function PlusIcon() {
  * − value + (DESIGN §2): the buttons are disabled at the bounds, never hidden, and the
  * value is announced when it changes.
  */
-export function Stepper({ value, min, max, onChange, label, unitLabel, className }: StepperProps) {
+export function Stepper({
+  value,
+  min,
+  max,
+  onChange,
+  label,
+  unitLabel,
+  groupLabel,
+  className,
+  labelClassName,
+}: StepperProps) {
   const unit = value >= 2 ? `${unitLabel}s` : unitLabel;
   return (
     <div className={[styles.row, className].filter(Boolean).join(" ")}>
-      <span className={styles.label} aria-hidden="true">
+      <span className={[styles.label, labelClassName].filter(Boolean).join(" ")} aria-hidden="true">
         {label}
       </span>
-      <div role="group" aria-label={label} className={styles.stepper}>
+      <div role="group" aria-label={groupLabel ?? label} className={styles.stepper}>
         <button
           type="button"
           className={styles.button}

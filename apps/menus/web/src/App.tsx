@@ -6,6 +6,7 @@ import { TabBar } from "./components/TabBar";
 import { followLink, matchRoute, navigate, tabOf, usePath, type Route } from "./router";
 import { IngredientsScreen } from "./screens/IngredientsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
+import { RecipeFormScreen } from "./screens/RecipeFormScreen";
 import { RecipeScreen } from "./screens/RecipeScreen";
 import { RecipesScreen } from "./screens/RecipesScreen";
 import { NotFoundScreen, PlaceholderScreen } from "./screens/PlaceholderScreen";
@@ -54,6 +55,8 @@ export function App() {
     return route.name === "login" ? <LoginScreen onSuccess={() => setAuth("in")} /> : null;
   }
 
+  const inForm = route.name === "recipeNew" || route.name === "recipeEdit";
+
   async function signOut() {
     try {
       await logout();
@@ -71,10 +74,13 @@ export function App() {
             <img className={styles.brandIcon} src={icon} alt="" width={36} height={36} />
             Menus
           </a>
-          <TabBar current={tabOf(route)} />
+          {/* The form has its own bars on a phone: the TabBar would hide « Enregistrer ». */}
+          <div className={inForm ? styles.tabsOutOfForm : undefined}>
+            <TabBar current={tabOf(route)} />
+          </div>
         </div>
       </header>
-      <main className={styles.main}>
+      <main className={[styles.main, inForm && styles.formMain].filter(Boolean).join(" ")}>
         <Screen route={route} onSignOut={signOut} />
       </main>
     </>
@@ -87,12 +93,12 @@ function Screen({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
     case "recipes":
       return <RecipesScreen />;
     case "recipeNew":
-      return <PlaceholderScreen title="Nouvelle recette" />;
+      return <RecipeFormScreen key="new" />;
     case "recipe":
       // The key resets the screen when going from one recipe to another.
       return <RecipeScreen key={route.id} id={route.id} />;
     case "recipeEdit":
-      return <PlaceholderScreen title="Modifier la recette" />;
+      return <RecipeFormScreen key={`edit-${route.id}`} id={route.id} />;
     case "shopping":
       return <PlaceholderScreen title="Courses" />;
     case "ingredients":
