@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T6, T9 et T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T7, T9 et T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -300,6 +300,44 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
 - **Tests** : `CA7` (`lib/filter.test.ts`), `fold.test.ts` (toutes les paires de
   `fold.json`, depuis T4), `aplatColor.test.ts` (déterministe, dans la palette, couleurs des
   maquettes).
+
+## Fiche recette (T7)
+
+- **Écran** (`screens/RecipeScreen.tsx`, route `/recipes/{id}`, `key` = id dans `App.tsx`) :
+  charge `GET /api/recipes/{id}` ; `404` → « Recette introuvable » et lien vers Recettes ;
+  autre échec → `ErrorBanner`. Image (aplat jusqu'à T10), titre, étiquettes (`TagList`),
+  `Stepper` des portions (1–50), ingrédients, étapes numérotées (« Étape N : » masqué pour
+  les lecteurs d'écran), « Macros par portion » si au moins une valeur, « Modifier »
+  (`/recipes/{id}/edit`) et « Supprimer ». Sections sans contenu masquées.
+- **Portions (NF2)** : chaque changement du `Stepper` appelle `getRecipe(id, N)` et affiche
+  la réponse telle quelle (`display`) ; rien n'est recalculé côté front. Le `Stepper` suit
+  les touchers tout de suite, les lignes suivent les réponses. **Dernière réponse
+  gagnante** : `lib/latest.ts` (`latest()` → `start()` donne un ticket, `isLatest(ticket)`)
+  ; une réponse plus ancienne arrivée après est ignorée. En cas d'échec de la dernière
+  demande, le `Stepper` revient aux portions des lignes affichées et un `ErrorBanner`
+  s'affiche. Recharger la fiche la remet aux portions de base.
+- **Suppression** : `Sheet` « Supprimer « {titre} » ? » / « Cette action est définitive. »,
+  boutons « Supprimer » (principal) et « Annuler » ; le focus va sur « Annuler »
+  (`data-autofocus`) pour qu'Entrée ne supprime pas par erreur. Après `204`, retour à `/` ;
+  un `404` (déjà supprimée) aussi.
+- **Composants** : `Stepper` (`label`, `unitLabel` ; boutons `disabled` aux bornes,
+  « Retirer une portion » / « Ajouter une portion », valeur en `aria-live` avec l'unité
+  masquée), `Sheet` (`<dialog>` natif + `showModal()` piloté par `open` : focus piégé,
+  Échap, focus rendu à l'ouvreur ; un clic sur le voile ferme ; `data-autofocus` ;
+  montée de 200 ms coupée par `prefers-reduced-motion`), `Tag` / `TagList`,
+  `IngredientList` (placard sous « Épices et placard », quantité en `--color-accent`,
+  note en gris, colonne de quantité vide pour une ligne sans quantité),
+  `MacrosBlock` (`lib/macros.ts` : `hasMacros`, `formatMacro` — virgule décimale, espace
+  insécable avant « g », « — » pour une valeur absente).
+- **Mise en page** : téléphone, image bord à bord avec retour, modifier et supprimer
+  posés dessus, boutons « Modifier » / « Supprimer » en bas ; à partir de 1 000 px, grille à
+  deux colonnes (image et actions à gauche, contenu à droite, lien « ← Recettes » au-dessus),
+  `Stepper` dans un encadré `--color-surface-2`. Le bouton de sélection fixe (T12) ira dans
+  cet encadré sur ordinateur et au-dessus de la `TabBar` sur téléphone.
+- **Tests** : `lib/latest.test.ts` (dernière réponse gagnante), `lib/macros.test.ts`,
+  `getRecipe` / `deleteRecipe` dans `api.test.ts`. Vérifié à la main : `CA8` (4 → 6 :
+  « 300 g », « 2 pièces », « 1,5 c. à soupe » ; rechargement → 4), réponse lente ignorée,
+  suppression, Échap, 360 / 390 / 1 280 px, clair et sombre, aucune violation CSP.
 
 ## Photos (API, T9)
 

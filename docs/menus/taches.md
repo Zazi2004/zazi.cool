@@ -653,12 +653,12 @@ Spec §5 « Fiche recette », F1 (suppression), F5, CA8. DESIGN D§2 (`Stepper`,
 - Recette inconnue (`404`) : message et lien vers Recettes.
 
 ### Critères de fin
-- [ ] Test Vitest de la logique « dernière réponse gagnante » (fonction pure extraite).
-- [ ] Manuel `CA8` (écran) : curry 4 → 6 portions affiche « 300 g », « 2 pièces »,
+- [x] Test Vitest de la logique « dernière réponse gagnante » (fonction pure extraite).
+- [x] Manuel `CA8` (écran) : curry 4 → 6 portions affiche « 300 g », « 2 pièces »,
       « 1,5 c. à soupe » ; recharger la fiche la remet à 4.
-- [ ] Manuel : suppression avec confirmation ; Échap ferme la feuille ; quatre maquettes
+- [x] Manuel : suppression avec confirmation ; Échap ferme la feuille ; quatre maquettes
       reproduites ; bureau sur deux colonnes ; 360 px.
-- [ ] `apps/menus/CLAUDE.md` : section « Fiche recette ».
+- [x] `apps/menus/CLAUDE.md` : section « Fiche recette ».
 
 ---
 

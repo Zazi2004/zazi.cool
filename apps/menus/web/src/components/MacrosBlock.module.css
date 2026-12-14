@@ -1,0 +1,33 @@
+.block {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: var(--border-width) solid var(--color-border);
+}
+
+/* The value above its label, while the label stays first for screen readers. */
+.cell {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding: 10px var(--space-2);
+}
+
+.cell + .cell {
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.value {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--font-weight-black);
+  line-height: 1.1;
+}

@@ -1,0 +1,55 @@
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: none;
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  animation: sheet-in var(--duration-base) var(--easing);
+}
+
+.sheet::backdrop {
+  background: var(--color-scrim);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px var(--space-5) calc(34px + env(safe-area-inset-bottom));
+}
+
+.grip {
+  align-self: center;
+  width: 40px;
+  height: 5px;
+  background: var(--color-text-muted);
+}
+
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+}
+
+@media (min-width: 560px) {
+  .sheet {
+    border-right: var(--border-width) solid var(--color-border);
+    border-left: var(--border-width) solid var(--color-border);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
