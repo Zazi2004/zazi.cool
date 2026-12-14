@@ -1,0 +1,172 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  /* Room for the fixed save bar. */
+  padding: var(--space-5) var(--space-5) calc(120px + env(safe-area-inset-bottom));
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionTitle {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hint,
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+}
+
+.muted {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+/* Place of the photo (T10): the empty zone of the design, not active yet. */
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-black);
+}
+
+.photo:disabled {
+  color: var(--color-text-muted);
+}
+
+.photoHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.servings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.servingsLabel {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.macros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.macrosToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-black);
+  text-align: left;
+}
+
+.optional {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.macrosPanel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+
+.macrosPanel[hidden] {
+  display: none;
+}
+
+.macrosPanel > p {
+  grid-column: 1 / -1;
+}
+
+.saveBar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.saveInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit-target);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Computer: one centred column, the save bar keeps the same width. */
+@media (min-width: 1000px) {
+  .content,
+  .saveInner {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .content {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
