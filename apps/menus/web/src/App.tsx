@@ -3,13 +3,15 @@ import { hasSession, logout } from "./api";
 import { Button } from "./components/Button";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { TabBar } from "./components/TabBar";
+import { selection, useSelection } from "./lib/selection";
 import { followLink, matchRoute, navigate, tabOf, usePath, type Route } from "./router";
 import { IngredientsScreen } from "./screens/IngredientsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { RecipeFormScreen } from "./screens/RecipeFormScreen";
 import { RecipeScreen } from "./screens/RecipeScreen";
 import { RecipesScreen } from "./screens/RecipesScreen";
-import { NotFoundScreen, PlaceholderScreen } from "./screens/PlaceholderScreen";
+import { ShoppingScreen } from "./screens/ShoppingScreen";
+import { NotFoundScreen } from "./screens/PlaceholderScreen";
 import icon from "./assets/menus-icon.svg";
 import styles from "./App.module.css";
 
@@ -23,6 +25,7 @@ type Auth = "loading" | "in" | "out" | "error";
 export function App() {
   const route = matchRoute(usePath());
   const [auth, setAuth] = useState<Auth>("loading");
+  const { list } = useSelection();
 
   useEffect(() => {
     let current = true;
@@ -39,6 +42,18 @@ export function App() {
     if (auth === "out" && route.name !== "login") navigate("/login", { replace: true });
     if (auth === "in" && route.name === "login") navigate("/", { replace: true });
   }, [auth, route.name]);
+
+  // The selection is shared between devices (CA12): load it once signed in, and again
+  // whenever the app comes back to the foreground.
+  useEffect(() => {
+    if (auth !== "in") return;
+    void selection.refresh();
+    function onVisible() {
+      if (document.visibilityState === "visible") void selection.refresh();
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [auth]);
 
   if (auth === "loading") return <main className={styles.center} aria-busy="true" />;
   if (auth === "error") {
@@ -76,7 +91,7 @@ export function App() {
           </a>
           {/* The form has its own bars on a phone: the TabBar would hide « Enregistrer ». */}
           <div className={inForm ? styles.tabsOutOfForm : undefined}>
-            <TabBar current={tabOf(route)} />
+            <TabBar current={tabOf(route)} selected={list?.recipes.length ?? 0} />
           </div>
         </div>
       </header>
@@ -100,7 +115,7 @@ function Screen({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
     case "recipeEdit":
       return <RecipeFormScreen key={`edit-${route.id}`} id={route.id} />;
     case "shopping":
-      return <PlaceholderScreen title="Courses" />;
+      return <ShoppingScreen />;
     case "ingredients":
       return <IngredientsScreen onSignOut={onSignOut} />;
     case "login":
