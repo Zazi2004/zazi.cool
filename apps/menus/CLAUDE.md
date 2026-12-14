@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 fait). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 et T3 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -50,7 +50,7 @@ Mot de passe local : `menus-dev-password`.
   `internal/ratelimit` (fenêtre glissante en mémoire), `internal/store` (accès PostgreSQL),
   `internal/dbtest` (base jetable pour les tests), `internal/migrate` (exécuteur de
   migrations), `migrations/` (SQL embarqué, appliqué au démarrage et par `menus migrate`).
-  Les règles métier iront dans `internal/recipe` (fonctions pures, T3).
+  `internal/recipe` porte les règles métier (fonctions pures).
 - Côté Go : bibliothèque standard, `pgx` et `golang.org/x/crypto`. Côté front : `react`,
   `react-dom`, `@fontsource/bricolage-grotesque` (NF8) et l'outillage ; `react-easy-crop`
   arrive en T10 (NF7). Toute autre dépendance demande l'accord de Noah.
@@ -154,3 +154,37 @@ Mot de passe local : `menus-dev-password`.
 - **Déconnexion** : le design ne la place nulle part ; en attendant, un lien « Se
   déconnecter » en bas de l'onglet Ingrédients (à garder en T4).
 - Pas de manifeste PWA ni d'icônes d'écran d'accueil avant T14 ; pas de service worker.
+
+## Calcul des quantités (T3)
+
+Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`,
+`quantity.go`, tests en table (`CA8`, `CA9`, `CA10` nommés).
+
+- **`Key(name)`** : clé de comparaison (colonnes `*_key`, tri alphabétique). `strings.ToLower`
+  puis table de correspondance (à â ä ç é è ê ë î ï ô ö ù û ü ÿ, œ → oe, æ → ae) ; les autres
+  lettres sont gardées (« piña ») ; `strings.Fields` normalise tous les espaces (tabulation,
+  espace insécable compris). Le test `TestFoldGolden` écrit `web/src/golden/fold.json`
+  (paires `{input, key}`, à committer) pour aligner la recherche du front (`fold`, T6).
+- **`Unit`** : codes du §4 (`Gram`… `Pinch`), `Units()`, `Valid()`, `Family()`. Les
+  constantes `Family` sont déclarées dans l'ordre d'affichage (masse, volume, pièce, c. à
+  soupe, c. à café, pincée).
+- **`Amount{Quantity, Unit, BaseServings, Servings}`** : une ligne d'une recette avec ses
+  portions de base et les portions voulues. `Quantity` à 0 = ligne sans quantité. Une ligne
+  sans quantité, d'unité inconnue ou à portions ≤ 0 n'ajoute rien (pas de panique : la
+  validation est en T5).
+- **`FormatLine(a)`** (fiche, T5) : aux portions de base, valeur enregistrée telle quelle
+  dans l'unité saisie (`0,5 pièce`, `12,5 g`), en kg ou l exacts à partir de 1 000
+  (`1,25 kg`) ; sinon même calcul que `Aggregate` sur la ligne seule (donc unité saisie).
+- **`Aggregate(amounts)`** (Courses, T11) : toutes les lignes d'un ingrédient ; masse et
+  volume additionnés en g ou ml, puis arrondis ; familles jointes par « + ».
+- **Arrondis** : mise à l'échelle en flottants, puis entiers dès l'arrondi (g, ml, pièces,
+  demis de cuillère) ; marge `1e-9` (`Floor(x + 0.5 + 1e-9)`, `Ceil(x - 1e-9)`). La valeur
+  exacte aux portions de base passe par des millièmes entiers de l'unité.
+- **Cas tranchés** :
+  - la valeur arrondie en g ou ml est ré-exprimée **exactement** dans l'unité affichée :
+    en cl au plus une décimale (495 ml → `49,5 cl`), en kg ou l sous 1 000 jusqu'à trois
+    (0,125 kg × 2 → `0,25 kg`) ;
+  - le passage en kg ou l se fait sur la valeur déjà arrondie à 5 près : 998 g → 1 000 →
+    `1 kg` ; 1 049 g → 1 050 → `1,1 kg` (double arrondi assumé) ;
+  - pluriel à partir de 2 : `1,5 pièce`, `1,5 pincée`, `2 pincées` ; « c. à soupe » et
+    « c. à café » invariables ; jamais de `,0`.
