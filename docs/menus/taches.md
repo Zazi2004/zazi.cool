@@ -48,8 +48,8 @@ Structure de `DESIGN.md` §2 (`web/src/components/`, `web/src/screens/`, `web/sr
 | Tâche | Crée |
 |-------|------|
 | T1 | `styles/tokens.css`, `styles/global.css`, police, `Button`, `IconButton`, `TextField`, `ErrorBanner`, `TabBar` (sans pastille), coquille d'app (`App.tsx`), `LoginScreen`, routeur, client API |
-| T4 | `SearchField`, `Switch`, `IngredientsScreen` |
-| T6 | `lib/aplatColor.ts`, `lib/fold.ts`, `RecipeImage`, `RecipeCard` (sans bouton +), `Chip`, `RecipesScreen` |
+| T4 | `SearchField`, `Switch`, `IngredientsScreen`, `lib/fold.ts` (avancé de T6 pour la recherche) |
+| T6 | `lib/aplatColor.ts`, `RecipeImage`, `RecipeCard` (sans bouton +), `Chip`, `RecipesScreen` |
 | T7 | `Stepper`, `Sheet`, `Tag`, `IngredientList`, `MacrosBlock`, `RecipeScreen` |
 | T8 | `TopBar`, `IngredientRowEditor`, `IngredientSheet`, `StepEditor`, `RecipeFormScreen`, `lib/quantity.ts` |
 | T10 | `PhotoField`, `CropScreen` |
