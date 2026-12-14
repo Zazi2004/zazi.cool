@@ -37,33 +37,6 @@
   line-height: var(--line-height-body);
 }
 
-/* Place of the photo (T10): the empty zone of the design, not active yet. */
-.photo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border: var(--border-width) dashed var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-black);
-}
-
-.photo:disabled {
-  color: var(--color-text-muted);
-}
-
-.photoHint {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-regular);
-}
-
 .servings {
   display: flex;
   flex-direction: column;

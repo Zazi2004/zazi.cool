@@ -27,8 +27,28 @@ export class ApiError extends Error {
   }
 }
 
-const networkMessage = "Impossible de joindre le serveur. Réessaie.";
+export const networkMessage = "Impossible de joindre le serveur. Réessaie.";
 const genericMessage = "Une erreur est survenue. Réessaie.";
+
+/**
+ * The error of a failed answer, from its status and body text: the code and French
+ * message of the server's JSON, or the defaults when the body is not JSON (a proxy error
+ * page, for instance). Shared with the photo upload (`lib/upload.ts`).
+ */
+export function errorFrom(status: number, text: string): ApiError {
+  let payload: Partial<ApiErrorBody> | null = null;
+  try {
+    payload = JSON.parse(text) as Partial<ApiErrorBody> | null;
+  } catch {
+    // Not JSON: keep the defaults.
+  }
+  return new ApiError(
+    status,
+    payload?.error ?? "error",
+    payload?.message ?? genericMessage,
+    payload,
+  );
+}
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response;
@@ -45,17 +65,13 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (res.ok) {
     return (res.status === 204 ? undefined : await res.json()) as T;
   }
-  let code = "error";
-  let message = genericMessage;
-  let payload: Partial<ApiErrorBody> | null = null;
+  let text = "";
   try {
-    payload = (await res.json()) as Partial<ApiErrorBody>;
-    code = payload.error ?? code;
-    message = payload.message ?? message;
+    text = await res.text();
   } catch {
-    // The body is not JSON (a proxy error page, for instance): keep the defaults.
+    // The body was cut: errorFrom keeps the defaults.
   }
-  throw new ApiError(res.status, code, message, payload);
+  throw errorFrom(res.status, text);
 }
 
 /** Resolves to false when there is no valid session; other failures are thrown. */

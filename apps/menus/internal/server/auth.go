@@ -15,9 +15,11 @@ import (
 	"zazi.cool/menus/internal/ratelimit"
 )
 
-// pageCSP is the policy of NF1, the same as habits: only the app's own files, no inline script or style,
-// so even a name that slipped into a page unescaped could not run a script.
-const pageCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+// pageCSP is the policy of NF1: only the app's own files, no inline script or style,
+// so even a name that slipped into a page unescaped could not run a script. It differs
+// from habits by one source: img-src allows blob:, the local URL of the photo being
+// cropped (T10). Only the page's own scripts can create such a URL.
+const pageCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; " +
 	"font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; " +
 	"form-action 'self'; frame-ancestors 'none'"
 

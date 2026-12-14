@@ -191,7 +191,12 @@ export function RecipeScreen({ id }: { id: number }) {
 
       <div className={styles.layout}>
         <div className={styles.media}>
-          <RecipeImage className={styles.image} title={recipe.title} photoId={recipe.photoId} />
+          <RecipeImage
+            className={styles.image}
+            title={recipe.title}
+            photoId={recipe.photoId}
+            size="full"
+          />
           <a
             href="/"
             className={styles.backIcon}

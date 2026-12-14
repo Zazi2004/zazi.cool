@@ -39,7 +39,7 @@ export function RecipeCard({ recipe, selected, onToggle }: RecipeCardProps) {
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        <RecipeImage title={recipe.title} photoId={recipe.photoId} />
+        <RecipeImage title={recipe.title} photoId={recipe.photoId} size="card" />
         <button
           type="button"
           className={styles.toggle}
