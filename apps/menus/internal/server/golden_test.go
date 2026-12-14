@@ -33,6 +33,10 @@ func TestGoldenFiles(t *testing.T) {
 
 	catalogue, _ := catalogueHandler()
 	writeGolden(t, "ingredient-list", apiRequest(catalogue, http.MethodGet, "/api/ingredients", ""))
+
+	recipes := fakeRecipesHandler()
+	writeGolden(t, "recipe", apiRequest(recipes, http.MethodGet, "/api/recipes/1?servings=6", ""))
+	writeGolden(t, "recipe-list", apiRequest(recipes, http.MethodGet, "/api/recipes", ""))
 }
 
 func writeGolden(t *testing.T, name string, rec *httptest.ResponseRecorder) {
