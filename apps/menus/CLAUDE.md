@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T13 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T14 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -154,7 +154,8 @@ Mot de passe local : `menus-dev-password`.
   serveur.
 - **Déconnexion** : le design ne la place nulle part ; en attendant, un lien « Se
   déconnecter » en bas de l'onglet Ingrédients (à garder en T4).
-- Pas de manifeste PWA ni d'icônes d'écran d'accueil avant T14 ; pas de service worker.
+- Manifeste et icônes depuis T14 (section « Finitions et app installable ») ; pas de
+  service worker.
 
 ## Calcul des quantités (T3)
 
@@ -662,3 +663,40 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   réactivés, feuille ouverte puis fermée par Échap avec le focus rendu au lien, aucune
   violation CSP. **Pas vérifié** : `CA13` sur iPhone (le Raccourci, l'ouverture de
   `shortcuts://`, le collage dans Rappels) : à faire avec le Raccourci créé selon le README.
+
+## Finitions et app installable (T14)
+
+- **Manifeste** (`web/public/manifest.webmanifest`, copié tel quel dans `dist` par Vite) :
+  `name` / `short_name` « Menus », `lang` `fr`, `start_url` et `scope` `/`, `display`
+  `standalone`, `background_color` et `theme_color` `#ffffff`, icônes 192 et 512 en
+  `purpose: "any"` seulement : **pas d'icône « maskable »** (F9, l'app vise l'iPhone),
+  contrairement à `habits`. Servi en `application/manifest+json` (`static.go`, depuis T1 :
+  l'image distroless n'a pas de `/etc/mime.types`) ; `TestStaticFiles` vérifie
+  `200` et le type.
+- **Icônes** (`web/public/`) : `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`
+  et `favicon.svg` (= `menus-icon.svg`), copiés de `docs/menus/menus-design/assets/icon/`
+  (les remplacer par copie).
+- **`index.html`** : `lang="fr"`, `viewport-fit=cover`, deux `theme-color` (`#FFFFFF` clair,
+  `#0E0E0E` sombre, par `media`), `icon`, `manifest`, `apple-touch-icon`,
+  `apple-mobile-web-app-capable`, `mobile-web-app-capable`, `apple-mobile-web-app-title`.
+  Pas de `apple-mobile-web-app-status-bar-style` (défaut, comme `habits`) : à revoir si la
+  barre d'état est mauvaise sur l'iPhone.
+- **Revue** (sans nouvelle fonction) : aucun défilement horizontal à 360 px sur aucun écran
+  (connexion, Recettes, deux fiches, formulaire en création et modification, Courses,
+  Ingrédients) ; tous les boutons d'icône ont un libellé ; focus visible partout (contour
+  3 px décalé de 2 px, ou sur la boîte pour la recherche, les cartes et les cases) ; toutes
+  les transitions et animations passent par `--duration-*` (0 ms sous
+  `prefers-reduced-motion`) ou ont leur bloc `prefers-reduced-motion` ; seule correction : le
+  `Toast` utilisait 160 ms en dur. Couleurs en dur : seulement `CropScreen` (exception
+  documentée en T10) et l'icône.
+- **Écarts au design gardés** : la règle D§3 (44 × 44 px) n'est pas tenue par les maquettes
+  elles-mêmes, reproduites telles quelles : puces de filtre (36 px de haut), « × » des
+  étiquettes du formulaire (36 × 32), lien « Configurer le Raccourci » (32 px). Les champs de
+  recherche et d'étiquettes font 36 à 40 px dans une boîte de 48 px, qui reçoit le toucher.
+  Les cases de `CheckRow` et `Switch` sont masquées visuellement : la ligne ou la piste
+  reçoit le toucher.
+- **Vérifié à la main** (navigateur intégré, 360 et 1 280 px, clair et sombre) : parcours au
+  clavier seul connexion → recette → sélection → copie (texte exact de Go, presse-papiers
+  remplacé par un faux) ; aucune violation CSP (`securitypolicyviolation`) ; manifeste servi
+  et lié. **Pas vérifié** : `CA16` sur un iPhone (ajout à l'écran d'accueil, plein écran,
+  barre d'état dans les deux thèmes).

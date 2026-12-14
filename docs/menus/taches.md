@@ -1138,14 +1138,14 @@ d'accessibilité), D§4 « 360 px » (`r360-*`) et « Bureau », D§8 (manifeste
 - Revue dans les deux thèmes ; aucune couleur en dur hors `tokens.css`.
 
 ### Critères de fin
-- [ ] Test serveur : `GET /manifest.webmanifest` → `200` et `Content-Type:
+- [x] Test serveur : `GET /manifest.webmanifest` → `200` et `Content-Type:
       application/manifest+json`.
 - [ ] Manuel `CA16` : ajout à l'écran d'accueil d'un iPhone, ouverture en plein écran, barre
       d'état correcte dans les deux thèmes ; toutes les pages utilisables à 360 px ;
       console sans violation de CSP sur chaque écran.
-- [ ] Manuel : parcours complet au clavier seul (connexion → recette → sélection → copie).
-- [ ] Liste des écarts au design restants (s'il y en a) dans la description de la PR.
-- [ ] `apps/menus/CLAUDE.md` : section « Finitions et app installable ».
+- [x] Manuel : parcours complet au clavier seul (connexion → recette → sélection → copie).
+- [x] Liste des écarts au design restants (s'il y en a) dans la description de la PR.
+- [x] `apps/menus/CLAUDE.md` : section « Finitions et app installable ».
 
 ---
 
