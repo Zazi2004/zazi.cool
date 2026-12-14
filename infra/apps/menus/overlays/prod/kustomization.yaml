@@ -9,6 +9,5 @@ resources:
   - secret.enc.yaml
 images:
   - name: ghcr.io/zazi2004/menus
-    # Empty until the first deployment (docs/menus/taches.md, T15). Quoted: an all-digit
-    # SHA would be read as a number.
-    newTag: ""
+    # Quoted: an all-digit SHA would be read as a number.
+    newTag: "9e0f30b"

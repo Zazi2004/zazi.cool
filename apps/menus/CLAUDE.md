@@ -17,7 +17,9 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T14 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : déploiement en cours** (T15 ; T1 à T14 faits). Reste à faire : ajouter
+`https://menus.zazi.cool/healthz` au service d'uptime dès qu'il sera choisi (décision ouverte du
+`CLAUDE.md` racine).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -96,11 +98,15 @@ Mot de passe local : `menus-dev-password`.
   `RATE_LIMIT_LOGIN=10`, `RATE_LIMIT_WRITES=120`, `SHORTCUT_NAME=Courses zazi`.
   `DATABASE_URL` et `ADMIN_PASSWORD_HASH` sont dans le Secret `menus-env`
   (`overlays/prod/secret.enc.yaml`, SOPS ; modèle : `secret.example.yaml`).
-- **Flux suspendu** : la Kustomization `menus` de `infra/flux/clusters/prod/apps.yaml` a
-  `suspend: true`, `newTag` est vide et le secret ne contient que des valeurs d'exemple. Le job
-  `bump` de la CI ne fait rien et `deploy-verify` ignore l'app. T15 pose la clé `menus` dans
-  `app-db-passwords.enc.yaml`, le vrai secret, le `newTag` et retire `suspend` (procédure :
-  `infra/README.md`, « Première fois pour menus »).
+- **Flux actif depuis T15** : la Kustomization `menus` n'est plus suspendue ; `newTag` porte le
+  SHA de l'image déployée, mis à jour par les PR `chore(infra): deploy menus <sha7>` du job
+  `bump`, puis vérifié par `deploy-verify`. Premier déploiement : clé `menus` dans
+  `app-db-passwords.enc.yaml`, vrai secret (`DATABASE_URL`, `ADMIN_PASSWORD_HASH`) et
+  procédure de `infra/README.md`, « Première fois pour menus ». Un échec de `verify` au
+  premier déploiement n'a pas de tag précédent : `git revert` de la PR (Flux revient à
+  l'état sans app), constat, tâche `fix/menus-…`.
+- **À surveiller** (spec §11) : la taille du `pg_dump` de `menus` une fois quelques photos
+  enregistrées (photos en `bytea` dans la base).
 - Base `menus` : créée par le Job `create-databases` et sauvegardée chaque jour
   (`infra/data`).
 
