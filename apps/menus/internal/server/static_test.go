@@ -37,6 +37,9 @@ func TestStaticFiles(t *testing.T) {
 
 	// The manifest (T14) must be served with its own media type, or browsers ignore it.
 	rec = get(t, h, http.MethodGet, "/manifest.webmanifest")
+	if rec.Code != http.StatusOK {
+		t.Errorf("manifest status = %d, want 200", rec.Code)
+	}
 	if got := rec.Header().Get("Content-Type"); got != "application/manifest+json" {
 		t.Errorf("manifest Content-Type = %q, want application/manifest+json", got)
 	}
