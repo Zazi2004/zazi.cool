@@ -596,12 +596,12 @@ Spec §5 « Recettes », F4, CA7. DESIGN D§1 (aplat), D§2 (`Chip`, `RecipeCard
   route affiche le placeholder de T1).
 
 ### Critères de fin
-- [ ] Test `CA7` (Vitest, `filter.test.ts`) : trois recettes « végé » dont une « rapide » →
+- [x] Test `CA7` (Vitest, `filter.test.ts`) : trois recettes « végé » dont une « rapide » →
       les deux puces ne gardent qu'une recette ; « creme » trouve « Crème brûlée ».
-- [ ] `fold.test.ts` vérifie toutes les paires de `fold.json`.
-- [ ] Test de `aplatColor` (déterministe, dans la palette).
-- [ ] Manuel : cinq maquettes reproduites, clair et sombre, 360 px, grille bureau.
-- [ ] `apps/menus/CLAUDE.md` : section « Écran Recettes ».
+- [x] `fold.test.ts` vérifie toutes les paires de `fold.json`.
+- [x] Test de `aplatColor` (déterministe, dans la palette).
+- [x] Manuel : cinq maquettes reproduites, clair et sombre, 360 px, grille bureau.
+- [x] `apps/menus/CLAUDE.md` : section « Écran Recettes ».
 
 ---
 
