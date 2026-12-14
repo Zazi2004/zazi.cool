@@ -33,6 +33,14 @@ type Store interface {
 	CreateRecipe(ctx context.Context, in recipe.Input) (recipe.Recipe, error)
 	UpdateRecipe(ctx context.Context, id int64, in recipe.Input) (recipe.Recipe, error)
 	DeleteRecipe(ctx context.Context, id int64) error
+
+	Selection(ctx context.Context) (recipe.Selection, error)
+	SelectRecipe(ctx context.Context, recipeID int64, servings *int) error
+	UnselectRecipe(ctx context.Context, recipeID int64) error
+	SetChoice(ctx context.Context, ingredientID int64, checked bool) error
+	AddExtra(ctx context.Context, label string) error
+	DeleteExtra(ctx context.Context, id int64) error
+	ClearSelection(ctx context.Context) error
 }
 
 // Authenticator checks the password and handles sessions. *auth.Manager satisfies it.
@@ -92,6 +100,13 @@ func NewHandler(cfg Config) http.Handler {
 	mux.Handle("GET /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.getRecipe)))
 	mux.Handle("PUT /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.updateRecipe)))
 	mux.Handle("DELETE /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.deleteRecipe)))
+	mux.Handle("GET /api/shopping", h.requireSession(http.HandlerFunc(h.getShoppingList)))
+	mux.Handle("DELETE /api/shopping", h.requireSession(http.HandlerFunc(h.clearSelection)))
+	mux.Handle("PUT /api/shopping/recipes/{id}", h.requireSession(http.HandlerFunc(h.selectRecipe)))
+	mux.Handle("DELETE /api/shopping/recipes/{id}", h.requireSession(http.HandlerFunc(h.unselectRecipe)))
+	mux.Handle("PUT /api/shopping/items/{id}", h.requireSession(http.HandlerFunc(h.setChoice)))
+	mux.Handle("POST /api/shopping/extras", h.requireSession(http.HandlerFunc(h.addExtra)))
+	mux.Handle("DELETE /api/shopping/extras/{id}", h.requireSession(http.HandlerFunc(h.deleteExtra)))
 	// Any other /api/ URL answers JSON, never the front: 401 without a session (so an
 	// unknown URL does not reveal which routes exist), 404 with one.
 	mux.Handle("/api/", h.requireSession(http.HandlerFunc(apiNotFound)))
