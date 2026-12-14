@@ -1,0 +1,20 @@
+[
+  {
+    "id": 3,
+    "name": "Cumin",
+    "pantry": true,
+    "usedBy": 1
+  },
+  {
+    "id": 2,
+    "name": "Échalote",
+    "pantry": false,
+    "usedBy": 0
+  },
+  {
+    "id": 1,
+    "name": "oignon",
+    "pantry": false,
+    "usedBy": 2
+  }
+]

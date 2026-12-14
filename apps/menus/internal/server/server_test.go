@@ -10,9 +10,11 @@ import (
 	"testing/fstest"
 )
 
-// fakeStore answers the probes.
+// fakeStore answers the probes and, through the embedded *fakeIngredients, the
+// catalogue routes (nil in the tests that do not reach them).
 type fakeStore struct {
 	pingErr error
+	*fakeIngredients
 }
 
 func (f fakeStore) Ping(context.Context) error { return f.pingErr }

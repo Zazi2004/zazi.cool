@@ -41,7 +41,7 @@ func (fakeAuth) Authenticated(r *http.Request) (bool, error) {
 // testConfig is a working configuration: 10 logins per hour, 120 writes per minute.
 func testConfig() Config {
 	return Config{
-		Store: fakeStore{}, Auth: fakeAuth{}, Static: testStatic, Version: "abc1234",
+		Store: fakeStore{fakeIngredients: newFakeIngredients()}, Auth: fakeAuth{}, Static: testStatic, Version: "abc1234",
 		BaseURL: testBaseURL, LoginLimit: 10, WriteLimit: 120, ShortcutName: "Courses zazi",
 	}
 }

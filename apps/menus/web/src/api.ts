@@ -1,7 +1,7 @@
 // Client of the JSON API (spec §7). Errors carry the code and the French message
 // sent by the server, so screens can show `message` as is.
 
-import type { ApiErrorBody, Session } from "./types";
+import type { ApiErrorBody, Ingredient, Session } from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -62,4 +62,21 @@ export function login(password: string): Promise<void> {
 
 export function logout(): Promise<void> {
   return request("POST", "/api/logout");
+}
+
+export function listIngredients(): Promise<Ingredient[]> {
+  return request("GET", "/api/ingredients");
+}
+
+/** Changes only the fields given; 409 `ingredient_exists` when another ingredient has the name. */
+export function updateIngredient(
+  id: number,
+  patch: { name?: string; pantry?: boolean },
+): Promise<Ingredient> {
+  return request("PATCH", `/api/ingredients/${id}`, patch);
+}
+
+/** 409 `ingredient_in_use` when a recipe uses it. */
+export function deleteIngredient(id: number): Promise<void> {
+  return request("DELETE", `/api/ingredients/${id}`);
 }
