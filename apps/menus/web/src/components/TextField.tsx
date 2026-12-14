@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type Ref } from "react";
 import { ErrorBanner } from "./ErrorBanner";
 import styles from "./TextField.module.css";
 
@@ -7,6 +7,8 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id
   /** Shown in an ErrorBanner under the field, which is then marked invalid. */
   error?: string | null;
   hint?: string;
+  /** The <input> (React 19 passes ref as a prop). */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** Labelled text field of DESIGN §2, with its hint and error wired for screen readers. */

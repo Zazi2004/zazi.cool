@@ -15,9 +15,11 @@ import (
 	"zazi.cool/menus/internal/ratelimit"
 )
 
-// pageCSP is the policy of NF1, the same as habits: only the app's own files, no inline script or style,
-// so even a name that slipped into a page unescaped could not run a script.
-const pageCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+// pageCSP is the policy of NF1: only the app's own files, no inline script or style,
+// so even a name that slipped into a page unescaped could not run a script. It differs
+// from habits by one source: img-src allows blob:, the local URL of the photo being
+// cropped (T10). Only the page's own scripts can create such a URL.
+const pageCSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; " +
 	"font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; " +
 	"form-action 'self'; frame-ancestors 'none'"
 
@@ -110,12 +112,15 @@ func (h *handler) sameOrigin(next http.Handler) http.Handler {
 }
 
 // jsonOnly refuses a request body that is not declared as JSON. A request
-// without a body, such as the logout, needs no Content-Type.
+// without a body, such as the logout, needs no Content-Type. Menus only: the photo
+// upload (POST /api/photos) is multipart/form-data.
 func (h *handler) jsonOnly(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !isSafeMethod(r.Method) && r.ContentLength != 0 {
 			mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-			if err != nil || mediaType != "application/json" {
+			photoUpload := r.Method == http.MethodPost && r.URL.Path == "/api/photos" &&
+				mediaType == "multipart/form-data"
+			if err != nil || (mediaType != "application/json" && !photoUpload) {
 				writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type",
 					"Le corps de la requête doit être du JSON.")
 				return
