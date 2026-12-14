@@ -76,3 +76,26 @@ export interface RecipeInput {
   steps: string[];
   macros: Macros;
 }
+
+export interface ShoppingItem {
+  ingredientId: number;
+  name: string;
+  pantry: boolean;
+  /** "100 g + 2 pièces", "" when no quantity. */
+  display: string;
+  checked: boolean;
+}
+
+/** GET /api/shopping, and the answer of every write under /api/shopping. */
+export interface ShoppingList {
+  recipes: { recipeId: number; title: string; servings: number }[];
+  /** pantry = false, alphabetical order. */
+  toBuy: ShoppingItem[];
+  /** pantry = true, alphabetical order. */
+  pantry: ShoppingItem[];
+  extras: { id: number; label: string }[];
+  /** Exported text of spec §4, built by Go. */
+  exportText: string;
+  /** shortcuts:// URL carrying exportText, built by Go. */
+  shortcutUrl: string;
+}
