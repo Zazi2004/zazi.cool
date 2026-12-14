@@ -80,6 +80,29 @@ Mot de passe local : `menus-dev-password`.
 - **Police hébergée** : Bricolage Grotesque, graisses 500, 700 et 800 en `woff2` latin, servies
   par l'app (`font-src 'self'`), jamais depuis Google.
 
+## Déploiement (T2)
+
+- Manifests : `infra/apps/menus/` (`base/` + `overlays/prod/`), namespace **`menus`**, Ingress
+  `menus.zazi.cool` (Middlewares `redirect-https` et `security-headers`), Service `menus` sur
+  le port nommé `http` (8080). Sondes : `livenessProbe` sur `/healthz`, `readinessProbe` sur
+  `/readyz`.
+- **Une seule réplique** : les limitations de débit (connexion, écritures) sont en mémoire.
+  Ressources (NF9) : `requests` `cpu: 10m`, `memory: 32Mi` ; `limits` `cpu: 200m`,
+  `memory: 192Mi` (comme `home` : une photo de 4 000 × 4 000 décodée occupe environ 64 Mo).
+  `readOnlyRootFilesystem: true` : l'envoi des photos doit rester lu en flux, sans fichier
+  temporaire.
+- Env en clair dans le Deployment : `BASE_URL=https://menus.zazi.cool`, `TRUST_PROXY=true`,
+  `RATE_LIMIT_LOGIN=10`, `RATE_LIMIT_WRITES=120`, `SHORTCUT_NAME=Courses zazi`.
+  `DATABASE_URL` et `ADMIN_PASSWORD_HASH` sont dans le Secret `menus-env`
+  (`overlays/prod/secret.enc.yaml`, SOPS ; modèle : `secret.example.yaml`).
+- **Flux suspendu** : la Kustomization `menus` de `infra/flux/clusters/prod/apps.yaml` a
+  `suspend: true`, `newTag` est vide et le secret ne contient que des valeurs d'exemple. Le job
+  `bump` de la CI ne fait rien et `deploy-verify` ignore l'app. T15 pose la clé `menus` dans
+  `app-db-passwords.enc.yaml`, le vrai secret, le `newTag` et retire `suspend` (procédure :
+  `infra/README.md`, « Première fois pour menus »).
+- Base `menus` : créée par le Job `create-databases` et sauvegardée chaque jour
+  (`infra/data`).
+
 ## Socle (T1)
 
 - **API d'authentification** : `POST /api/login` (`{password}` → `204` + cookie ; `401`
