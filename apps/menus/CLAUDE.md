@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T9 et T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T9, T11 et T12 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -485,3 +485,65 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   `fakeShopping` (dans `fakeStore`) pour le golden `shopping-list.json` (sélection CA9 avec
   les choix de CA11).
 - Types TS du §7 ajoutés à `web/src/types.ts` (`ShoppingItem`, `ShoppingList`).
+
+## Sélection et Courses (écran, T12)
+
+- **État partagé** (`lib/selection.ts`) : un magasin hors React (`createSelection`, instance
+  `selection`, lu par `useSelection` via `useSyncExternalStore`) qui garde la dernière
+  `ShoppingList` reçue. Chargé à la connexion (`App.tsx`), à l'ouverture de Courses et au
+  retour de l'app au premier plan (`visibilitychange`) : CA12. **Chaque écriture**
+  (`selection.write(requête, {optimistic, report})`) affiche tout de suite un correctif
+  optimiste (`withRecipe`, `withoutRecipe`, `withChecked`, `withoutExtra` : seulement ce que
+  le toucher change, aucune quantité recalculée, NF2), puis la réponse de Go remplace tout.
+  **Dernière réponse gagnante** : un ticket par requête, recharges comprises ; seule la
+  réponse de la dernière s'applique. En cas d'échec de la dernière : retour à la liste
+  d'avant, message de Go (`error`, affiché par l'écran courant ; `report: false` quand
+  l'appelant l'affiche lui-même), puis rechargement silencieux pour montrer ce qui a été
+  réellement enregistré. Un `404` (liste périmée, modifiée ailleurs) recharge sans message.
+  Pas de rechargement pendant une écriture en cours (sa réponse est au moins aussi
+  fraîche).
+- **Rien de coché** = `exportText` vide (`canSend`) : texte construit par Go, les articles
+  libres comptent. « Envoyer vers Rappels » et « Copier la liste » sont alors `disabled`
+  avec « Coche au moins un article pour envoyer la liste. ». Ces deux boutons et
+  « Configurer le Raccourci » n'ont **pas d'action avant T13**.
+- **Carte** (`RecipeCard`, props `selected`, `onToggle`) : bouton +/✓ en haut à droite,
+  `z-index` au-dessus du lien qui couvre la carte, `aria-pressed`, libellés « Ajouter
+  « … » à la liste de courses » / « Retirer « … » de la liste de courses ». L'ajout envoie
+  `PUT /api/shopping/recipes/{id}` avec `{}` (portions de la recette). Le contour de la
+  carte ne suit plus que le focus du lien (`:has(.link:focus-visible)`).
+- **Fiche** : `selectionButton(portionsDansLaListe | undefined, portionsAffichées)` (pure,
+  testée) donne l'action, le libellé, la variante et `aria-pressed` des trois états
+  (« Ajouter à la liste · N portions », « Dans la liste · N portions ✓ » secondaire,
+  « Mettre à jour · N portions »). Le `Stepper` de la fiche reste aux portions de base à
+  l'ouverture, même si la recette est dans la liste avec d'autres portions (d'où « Mettre à
+  jour »). Un seul bouton : fixé au-dessus de la `TabBar` sur téléphone, dans l'encadré
+  `--color-surface-2` (48 px, ombre) à partir de 1 000 px. Après une suppression, la
+  sélection est rechargée (CA3 : la pastille suit).
+- **`SelectionBar`** : lien « N recettes · Liste de courses → » vers `/shopping`, affiché
+  par `RecipesScreen` dès que la sélection n'est pas vide ; fixé 12 px au-dessus de la
+  `TabBar` sur téléphone, `sticky` en bas à droite (420 px) sur ordinateur.
+- **Pastille** (`TabBar`, prop `selected`) : nombre de recettes, masquée à 0 ; le chiffre est
+  `aria-hidden` et un texte masqué « , N recettes sélectionnées » complète le nom du lien.
+- **Courses** (`screens/ShoppingScreen.tsx`) : « Nouvelle liste » (bouton discret en haut →
+  `Sheet` « Commencer une nouvelle liste ? », « Vider la liste » / « Annuler », focus sur
+  « Annuler », erreur dans la feuille) ; état vide (aucune recette **et** aucun article
+  libre) avec le lien « Choisir des recettes » ; sinon les sections présentes seulement si
+  elles ont du contenu, sauf « Articles libres » toujours là. Recettes choisies : titre,
+  `Stepper` 1–50 (`groupLabel` « Portions pour … »), × « Retirer « … » de la liste ».
+  `CheckRow` : `<label>` sur toute la ligne (52 px), vraie case `.visually-hidden`, focus
+  montré sur le carré, `Nom — display` tel que renvoyé. Articles libres : formulaire
+  (Entrée ou +), le texte reste tant que Go n'a pas répondu, message de Go sous le champ
+  (`aria-invalid`) ; carré coché décoratif (un article libre est toujours exporté), ×
+  « Supprimer « … » ». Barre d'actions fixe au-dessus de la `TabBar` sur téléphone ;
+  sur ordinateur, colonne de 720 px comme Ingrédients et barre `sticky` en bas.
+- **Tests** : `lib/selection.test.ts` (trois états du bouton, libellés, correctifs,
+  dernière réponse gagnante, échec ancien ignoré, restauration et message, `404`,
+  rechargement bloqué pendant une écriture), routes de la sélection dans `api.test.ts`.
+  Vérifié à la main (390, 360 et 1 280 px, clair et sombre, clavier, aucune violation CSP) :
+  `CA9`, `CA11` (texte lu par une seconde session), `CA3` (pastille 3 → 2), `CA12` (liste
+  construite dans une session, retrouvée dans l'autre ; ajout fait ailleurs repris au
+  retour au premier plan ; vide après « Nouvelle liste »), six touchers rapides sur le
+  `Stepper` de Courses (3 → 9 à l'écran et en base), article libre vide (`422`).
+- **Piège du dev local** : les cookies ne sont pas séparés par port. Deux apps sur
+  `localhost` (ports différents) se partagent le cookie `session` dans un même navigateur ;
+  ouvrir la seconde par `127.0.0.1` (avec `BASE_URL` assorti) évite de perdre la session.
