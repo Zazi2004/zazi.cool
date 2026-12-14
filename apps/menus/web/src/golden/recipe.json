@@ -1,0 +1,59 @@
+{
+  "id": 1,
+  "title": "Curry de lentilles",
+  "servings": 4,
+  "tags": [
+    "rapide",
+    "végé"
+  ],
+  "photoId": null,
+  "shownServings": 6,
+  "ingredients": [
+    {
+      "ingredientId": 1,
+      "name": "lentilles corail",
+      "pantry": false,
+      "quantity": 200,
+      "unit": "g",
+      "note": "",
+      "display": "300 g"
+    },
+    {
+      "ingredientId": 2,
+      "name": "oignon",
+      "pantry": false,
+      "quantity": 1,
+      "unit": "piece",
+      "note": "émincé",
+      "display": "2 pièces"
+    },
+    {
+      "ingredientId": 3,
+      "name": "curry",
+      "pantry": true,
+      "quantity": 1,
+      "unit": "tbsp",
+      "note": "",
+      "display": "1,5 c. à soupe"
+    },
+    {
+      "ingredientId": 4,
+      "name": "sel",
+      "pantry": true,
+      "quantity": null,
+      "unit": null,
+      "note": "",
+      "display": ""
+    }
+  ],
+  "steps": [
+    "Rincer les lentilles.",
+    "Faire revenir l'oignon."
+  ],
+  "macros": {
+    "kcal": 450,
+    "protein": 22.5,
+    "carbs": null,
+    "fat": null
+  }
+}

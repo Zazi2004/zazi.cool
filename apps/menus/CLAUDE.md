@@ -1,0 +1,268 @@
+# Menus — `menus.zazi.cool`
+
+> Les règles communes (conventions, Docker, Compose, déploiement, Git) sont dans le
+> [`CLAUDE.md` racine](../../CLAUDE.md). Ce fichier ne décrit que ce qui est propre à l'app.
+
+## Contexte
+
+Recettes et liste de courses personnelles : ranger ses recettes (photo, ingrédients, étapes,
+macros), en choisir quelques-unes avec un nombre de portions, obtenir une liste de courses
+additionnée et l'envoyer dans la liste « Courses » de Rappels (iPhone) par un Raccourci Apple.
+Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
+
+- **Spec** (fait foi pour le comportement) : [`docs/specs/menus.md`](../../docs/specs/menus.md).
+- **Design** (fait foi pour la mise en page et les textes) :
+  [`docs/menus/menus-design/DESIGN.md`](../../docs/menus/menus-design/DESIGN.md), `tokens.css`
+  et les maquettes de `screens/`.
+- **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
+  PR chacune). Chaque tâche ajoute ci-dessous une section courte.
+
+**Statut : développement** (T1 à T5 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+
+Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
+(liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
+**React + TypeScript + Vite** de `web/` est embarqué dans le binaire.
+
+## Configuration
+
+Variables d'environnement (voir `.env.example`) : `DATABASE_URL` et `ADMIN_PASSWORD_HASH`
+(obligatoires ; hash bcrypt produit par `make hash-password`), `PORT` (`8080`), `BASE_URL`
+(`https://menus.zazi.cool` : contrôle d'`Origin`, cookie `Secure`/`__Host-` et HSTS si
+`https://`), `TRUST_PROXY` (`false` ; `true` derrière Traefik pour lire l'IP dans
+`X-Forwarded-For`), `RATE_LIMIT_LOGIN` (`10` par IP et par heure), `RATE_LIMIT_WRITES` (`120`
+écritures par IP et par minute), `SHORTCUT_NAME` (`Courses zazi` : Raccourci appelé par
+« Envoyer vers Rappels », non vide). Toutes sont lues et validées au démarrage
+(`cmd/menus/main.go`) ; une valeur invalide arrête l'app.
+
+## Commandes
+
+Depuis `apps/menus/` (détails dans le `README.md`) : `make up` / `make down`, `make dev`
+(Go sur la machine + Vite sur `:5173`), `make test` (Go avec intégration PostgreSQL + Vitest),
+`make lint` (gofmt + `go vet` + `tsc` + Prettier), `make fmt`, `make web-build`,
+`make build` (image taguée avec le SHA git), `make migrate`, `make hash-password`.
+Mot de passe local : `menus-dev-password`.
+
+## Conventions de l'app
+
+- Paquets : `cmd/menus` (point d'entrée, configuration, arrêt propre), `cmd/hashpw`,
+  `internal/server` (handlers HTTP et middlewares ; dépend des interfaces `Store` et
+  `Authenticator`, pas des paquets concrets), `internal/auth` (bcrypt, sessions),
+  `internal/ratelimit` (fenêtre glissante en mémoire), `internal/store` (accès PostgreSQL),
+  `internal/dbtest` (base jetable pour les tests), `internal/migrate` (exécuteur de
+  migrations), `migrations/` (SQL embarqué, appliqué au démarrage et par `menus migrate`).
+  `internal/recipe` porte les règles métier (fonctions pures).
+- Côté Go : bibliothèque standard, `pgx` et `golang.org/x/crypto`. Côté front : `react`,
+  `react-dom`, `@fontsource/bricolage-grotesque` (NF8) et l'outillage ; `react-easy-crop`
+  arrive en T10 (NF7). Toute autre dépendance demande l'accord de Noah.
+- **Copies de sécurité** (NF1) : `internal/auth`, `internal/ratelimit` et
+  `internal/server/auth.go` sont copiés de `habits` (eux-mêmes issus de `home` et `linktree`).
+  Leur en-tête le rappelle : un correctif de sécurité se reporte dans toutes les copies.
+- Port local de la base Compose : **`5438`** (5433 à 5437 sont pris par les autres apps).
+- Tests d'intégration : `TEST_DATABASE_URL` (posé par `make test`) ; `dbtest.New` donne un
+  schéma jetable par test.
+
+## Règles durables de la spec
+
+À respecter dans toutes les tâches (détail dans la spec) :
+
+- **NF2 — règles métier en Go uniquement** : validation, calcul des quantités, texte exporté.
+  Le front affiche ce que renvoie l'API. Seules exceptions : la conversion de la saisie d'une
+  quantité (`1/2`, `1 1/2`, `1,5`) en nombre et le filtrage de la grille des recettes.
+- **Unicité sans casse ni accents** (titres de recette, ingrédients, étiquettes) : une clé de
+  comparaison calculée en Go (minuscules, accents français retirés par table, espaces
+  normalisés), stockée dans une colonne `*_key` unique. Ni dépendance ni extension PostgreSQL.
+- **Arrondis** (§4) : pièce à l'entier supérieur ; masse et volume à 1 près sous 100, à 5 près
+  au-delà, jamais 0 ; c. à soupe / café et pincée au demi supérieur ; à mi-chemin, au-dessus ;
+  kg et l à partir de 1 000. Sur la fiche, aux portions de base, pas d'arrondi.
+- **Photos au format 4:3**, recadrées dans le navigateur, ré-encodées en JPEG par Go (deux
+  tailles), stockées en `bytea`. Le champ fichier n'a **pas** d'attribut `capture` (sinon iOS
+  interdit la photothèque).
+- **Police hébergée** : Bricolage Grotesque, graisses 500, 700 et 800 en `woff2` latin, servies
+  par l'app (`font-src 'self'`), jamais depuis Google.
+
+## Déploiement (T2)
+
+- Manifests : `infra/apps/menus/` (`base/` + `overlays/prod/`), namespace **`menus`**, Ingress
+  `menus.zazi.cool` (Middlewares `redirect-https` et `security-headers`), Service `menus` sur
+  le port nommé `http` (8080). Sondes : `livenessProbe` sur `/healthz`, `readinessProbe` sur
+  `/readyz`.
+- **Une seule réplique** : les limitations de débit (connexion, écritures) sont en mémoire.
+  Ressources (NF9) : `requests` `cpu: 10m`, `memory: 32Mi` ; `limits` `cpu: 200m`,
+  `memory: 192Mi` (comme `home` : une photo de 4 000 × 4 000 décodée occupe environ 64 Mo).
+  `readOnlyRootFilesystem: true` : l'envoi des photos doit rester lu en flux, sans fichier
+  temporaire.
+- Env en clair dans le Deployment : `BASE_URL=https://menus.zazi.cool`, `TRUST_PROXY=true`,
+  `RATE_LIMIT_LOGIN=10`, `RATE_LIMIT_WRITES=120`, `SHORTCUT_NAME=Courses zazi`.
+  `DATABASE_URL` et `ADMIN_PASSWORD_HASH` sont dans le Secret `menus-env`
+  (`overlays/prod/secret.enc.yaml`, SOPS ; modèle : `secret.example.yaml`).
+- **Flux suspendu** : la Kustomization `menus` de `infra/flux/clusters/prod/apps.yaml` a
+  `suspend: true`, `newTag` est vide et le secret ne contient que des valeurs d'exemple. Le job
+  `bump` de la CI ne fait rien et `deploy-verify` ignore l'app. T15 pose la clé `menus` dans
+  `app-db-passwords.enc.yaml`, le vrai secret, le `newTag` et retire `suspend` (procédure :
+  `infra/README.md`, « Première fois pour menus »).
+- Base `menus` : créée par le Job `create-databases` et sauvegardée chaque jour
+  (`infra/data`).
+
+## Socle (T1)
+
+- **API d'authentification** : `POST /api/login` (`{password}` → `204` + cookie ; `401`
+  `bad_password` ; `429` `too_many_attempts`), `POST /api/logout` (`204`, ouvert sans session
+  pour effacer un cookie périmé), `GET /api/session` (`{authenticated: true}`). Sans session,
+  toute autre URL `/api/*`, connue ou non et quelle que soit la méthode, répond `401`
+  `unauthorized` (CA14) ; avec session, une URL inconnue répond `404` JSON. Erreurs :
+  `{"error": code, "message": texte FR}`.
+- **Middlewares** (`internal/server/server.go`, dans l'ordre) : en-têtes de sécurité (CSP
+  `pageCSP` identique à `habits`, `no-store`, HSTS si `https://`), contrôle `Sec-Fetch-Site` /
+  `Origin` des requêtes non `GET` (`403`), **limitation des écritures** (`limitWrites` : toute
+  requête `/api/` non `GET` sauf `login`, `RATE_LIMIT_WRITES` par IP et par minute, `429`
+  `too_many_requests` ; les lectures ne comptent pas), corps JSON obligatoire (`415`).
+- **Taille des corps (NF4)** : `decodeJSON(w, r, &v, limit)` ; `maxBody` = 64 Kio pour toutes
+  les routes, au-delà `413` `too_large`. T5 passe une limite de 256 Kio pour `POST` et
+  `PUT /api/recipes`.
+- **SPA** : `web/embed.go` embarque `web/dist` ; `make` crée un `web/dist/.keep` pour que
+  `go build` / `go vet` compilent avant le premier build du front. Toute URL hors `/api/`,
+  `/healthz`, `/readyz`, `/version` et les fichiers du build sert `index.html` ; un fichier
+  manquant sous `/assets/` donne `404`. Routes du front (`web/src/router.ts`, sans
+  bibliothèque) : `/`, `/recipes/new`, `/recipes/{id}`, `/recipes/{id}/edit`, `/shopping`,
+  `/ingredients`, `/login` ; `tabOf` donne l'onglet actif d'une route.
+- **Golden files (CA15)** : `TestGoldenFiles` (`internal/server/golden_test.go`) écrit à chaque
+  `go test` la réponse réelle des handlers dans `web/src/golden/*.json` (à committer) ;
+  `web/src/golden.test.ts` les vérifie contre `web/src/types.ts` (`satisfies` + mêmes clés), et
+  `npm test` lance `tsc --noEmit` avant Vitest. Golden en T1 : `session.json`. Chaque nouveau
+  type de réponse ajoute son golden et sa vérification ; les types de `types.ts` reprennent mot
+  pour mot ceux du §7.
+- **Style** : CSS Modules (`*.module.css` à côté du composant) + variables de
+  `web/src/styles/tokens.css` (copie exacte de celui du design ; le mettre à jour par copie).
+  Aucune couleur en dur hors de ce fichier, sauf l'icône d'app (`src/assets/menus-icon.svg`).
+  `styles/global.css` : `@font-face` des trois graisses (fichiers `woff2` du paquet
+  `@fontsource`, résolus par Vite, licence OFL dans le paquet), reset, `:focus-visible`,
+  classe `.visually-hidden`. `assetsInlineLimit: 0` : aucune URL `data:` de police. Aucune
+  balise `<style>` ni attribut `style` dans `index.html` (CSP).
+- **Composants créés** (`web/src/components/`) : `Button` (`primary`, `secondary`, `highlight`,
+  `danger` ; `shadow`, `size`, `fullWidth`), `IconButton` (`label` obligatoire → `aria-label`),
+  `TextField` (erreur = `ErrorBanner` sous le champ + `aria-invalid` + `aria-describedby`),
+  `ErrorBanner` (`role="alert"`), `TabBar` (bas sur téléphone, 49 px +
+  `env(safe-area-inset-bottom)` ; barre du haut à partir de 1 000 px, onglet actif sur
+  `--color-tab-active`, `aria-current="page"` ; pastille de Courses en T12).
+- **Coquille** (`web/src/App.tsx`) : vérifie la session au démarrage, sinon `LoginScreen`
+  (pas de `TabBar`). Sur ordinateur, en-tête avec le logo et les onglets, conteneur
+  `max-width: 1240px`. `PlaceholderScreen` tient la place des écrans à venir.
+- **Connexion** (`screens/LoginScreen.tsx`, `lib/loginError.ts`) : `401` → « Mot de passe
+  incorrect. » ; `429` → « Trop de tentatives. Réessaie dans quelques minutes. » et bouton
+  désactivé jusqu'à la modification du mot de passe. Les textes du design priment sur ceux du
+  serveur.
+- **Déconnexion** : le design ne la place nulle part ; en attendant, un lien « Se
+  déconnecter » en bas de l'onglet Ingrédients (à garder en T4).
+- Pas de manifeste PWA ni d'icônes d'écran d'accueil avant T14 ; pas de service worker.
+
+## Calcul des quantités (T3)
+
+Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`,
+`quantity.go`, tests en table (`CA8`, `CA9`, `CA10` nommés).
+
+- **`Key(name)`** : clé de comparaison (colonnes `*_key`, tri alphabétique). `strings.ToLower`
+  puis table de correspondance (à â ä ç é è ê ë î ï ô ö ù û ü ÿ, œ → oe, æ → ae) ; les autres
+  lettres sont gardées (« piña ») ; `strings.Fields` normalise tous les espaces (tabulation,
+  espace insécable compris). Le test `TestFoldGolden` écrit `web/src/golden/fold.json`
+  (paires `{input, key}`, à committer) pour aligner la recherche du front (`fold`, T6).
+- **`Unit`** : codes du §4 (`Gram`… `Pinch`), `Units()`, `Valid()`, `Family()`. Les
+  constantes `Family` sont déclarées dans l'ordre d'affichage (masse, volume, pièce, c. à
+  soupe, c. à café, pincée).
+- **`Amount{Quantity, Unit, BaseServings, Servings}`** : une ligne d'une recette avec ses
+  portions de base et les portions voulues. `Quantity` à 0 = ligne sans quantité. Une ligne
+  sans quantité, d'unité inconnue ou à portions ≤ 0 n'ajoute rien (pas de panique : la
+  validation est en T5).
+- **`FormatLine(a)`** (fiche, T5) : aux portions de base, valeur enregistrée telle quelle
+  dans l'unité saisie (`0,5 pièce`, `12,5 g`), en kg ou l exacts à partir de 1 000
+  (`1,25 kg`) ; sinon même calcul que `Aggregate` sur la ligne seule (donc unité saisie).
+- **`Aggregate(amounts)`** (Courses, T11) : toutes les lignes d'un ingrédient ; masse et
+  volume additionnés en g ou ml, puis arrondis ; familles jointes par « + ».
+- **Arrondis** : mise à l'échelle en flottants, puis entiers dès l'arrondi (g, ml, pièces,
+  demis de cuillère) ; marge `1e-9` (`Floor(x + 0.5 + 1e-9)`, `Ceil(x - 1e-9)`). La valeur
+  exacte aux portions de base passe par des millièmes entiers de l'unité.
+- **Cas tranchés** :
+  - la valeur arrondie en g ou ml est ré-exprimée **exactement** dans l'unité affichée :
+    en cl au plus une décimale (495 ml → `49,5 cl`), en kg ou l sous 1 000 jusqu'à trois
+    (0,125 kg × 2 → `0,25 kg`) ;
+  - le passage en kg ou l se fait sur la valeur déjà arrondie à 5 près : 998 g → 1 000 →
+    `1 kg` ; 1 049 g → 1 050 → `1,1 kg` (double arrondi assumé) ;
+  - pluriel à partir de 2 : `1,5 pièce`, `1,5 pincée`, `2 pincées` ; « c. à soupe » et
+    « c. à café » invariables ; jamais de `,0`.
+
+## Catalogue d'ingrédients (T4)
+
+- **Schéma** (`migrations/002_recipes.sql`) : `ingredients`, `tags`, `recipes` (sans
+  `photo_id`, ajouté en T9), `recipe_ingredients` (pk `recipe_id, position` ; `ingredient_id`
+  en `ON DELETE RESTRICT` ; `check` sur la liste des unités et « `unit` non nul si et
+  seulement si `quantity` non nul ») et `recipe_tags` (cascade des deux côtés). Les colonnes
+  `*_key` sont uniques et calculées en Go par `recipe.Key`. Index sur
+  `recipe_ingredients (ingredient_id)` et `recipe_tags (tag_id)`.
+- **Domaine** (`internal/recipe/ingredient.go`) : `Ingredient` (`UsedBy` = recettes
+  distinctes), `IngredientPatch` (champs pointeurs : `nil` = inchangé), erreurs
+  `ErrNotFound`, `ErrNameTaken`, `ErrInUse`, `ValidationError`. `IngredientName` normalise
+  les espaces, garde la casse saisie et exige 1 à 60 caractères (points de code).
+- **Store** (`internal/store/ingredients.go`) : `ListIngredients` trie par `name_key` et
+  compte `usedBy` dans la même requête (sous-requête corrélée) ; `CreateIngredient` renvoie
+  l'ingrédient existant avec `ErrNameTaken` sur l'erreur `23505` ; `UpdateIngredient` fait
+  un seul `UPDATE … COALESCE` (renommer « oignon » en « Oignon » garde la même clé sur la
+  même ligne, donc passe) ; `DeleteIngredient` supprime seulement si aucune ligne de recette
+  ne l'utilise (`ErrInUse` sinon, la contrainte `RESTRICT` `23503` sert de filet).
+- **API** (`internal/server/ingredients.go`) : `GET /api/ingredients` → `Ingredient[]`
+  (jamais `null`) ; `POST` `{name, pantry?}` → `201` ou `409`
+  `{"error":"ingredient_exists","message","ingredient"}` (CA6) ; `PATCH /{id}`
+  `{name?, pantry?}` → `Ingredient`, `409 ingredient_exists` si la clé est à un autre ;
+  `DELETE /{id}` → `204`, `409 ingredient_in_use` ; nom invalide → `422 invalid_ingredient` ;
+  id non numérique ou inconnu → `404`. Goldens : `ingredient.json`, `ingredient-list.json`.
+  Les tests serveur utilisent un faux catalogue en mémoire (`fakeIngredients`, intégré à
+  `fakeStore`).
+- **Front** : `lib/fold.ts` (clé du front, alignée sur `recipe.Key` : créée ici plutôt
+  qu'en T6, qui la réutilise ; vérifiée contre `golden/fold.json` de T3) ;
+  `lib/ingredients.ts` (`sections` : lettre = première lettre de la clé en majuscule, l'ordre
+  reste celui du serveur ; `search` ; `usageLabel`). Composants `SearchField` (bouton
+  « Effacer la recherche » qui rend le focus au champ) et `Switch` (`role="switch"`, case
+  masquée, focus sur la piste ; passer un `aria-label` qui commence par le libellé visible
+  quand il est ambigu : « Placard : Cumin »).
+- **Écran** (`screens/IngredientsScreen.tsx`) : bascule et suppression envoient la requête
+  puis affichent la réponse (pas d'optimisme) ; une erreur s'affiche en `ErrorBanner` en haut
+  de la liste, et un `409` à la suppression recharge la liste. Renommage : une ligne à la
+  fois, Entrée valide, Échap annule, nom identique = fermeture sans requête, erreur sous le
+  champ ; après succès, la liste est rechargée (l'ordre peut changer) et le focus revient sur
+  le nom. Suppression sans confirmation : l'ingrédient n'est utilisé nulle part et se recrée
+  depuis le formulaire. Sur ordinateur, la liste est limitée à 720 px. Le lien « Se
+  déconnecter » reste en bas de l'écran.
+
+## Recettes (API, T5)
+
+- **Domaine** (`internal/recipe/recipe.go`) : `Summary`, `Line`, `Recipe`, `Macros` (champs
+  `*float64`, `nil` = non renseigné), `Input` / `LineInput` et `Input.Validate`, qui renvoie
+  l'entrée à enregistrer : titre et étiquettes aux espaces normalisés, notes et étapes sans
+  espaces autour, étiquettes dédoublonnées par clé (la première graphie gagne ; la limite de
+  10 se compte après). Bornes du §4 en constantes (`MaxTitle`… `MaxMacro`) ; décimales
+  vérifiées par `hasAtMostDecimals` (tolérance `1e-6`, 3 pour une quantité, 1 pour une
+  macro). `photoId` non nul → `422` jusqu'à T9. Erreurs : `*ValidationError`,
+  `ErrTitleTaken`, `ErrNotFound` (partagée avec les ingrédients).
+- **Store** (`internal/store/recipes.go`) : `ListRecipes` en une requête (étiquettes par
+  sous-requête `ARRAY(…)` triée par clé, `{}` si aucune) ; `GetRecipe` en deux (recette +
+  étiquettes, puis lignes jointes aux ingrédients par `position`). `CreateRecipe`,
+  `UpdateRecipe` et `DeleteRecipe` tiennent dans **une transaction** (`pgx.BeginFunc`) :
+  `PUT` met à jour `recipes`, supprime puis réinsère lignes (`position` = index) et liens
+  d'étiquettes, crée les étiquettes nouvelles par clé (`ON CONFLICT … DO UPDATE … RETURNING
+  id` : la graphie existante est gardée), puis supprime les étiquettes orphelines ; la
+  suppression d'une recette aussi. Un ingrédient inconnu (`23503`) devient une
+  `ValidationError` (« Ligne N : cet ingrédient n'existe pas. »), un titre pris (`23505`)
+  `ErrTitleTaken`. La création et la mise à jour relisent la recette dans la transaction.
+- **API** (`internal/server/recipes.go`) : `GET /api/recipes` → `RecipeSummary[]` (jamais
+  `null`, `tags` toujours un tableau) ; `GET /api/recipes/{id}?servings=N` → `Recipe`
+  (`N` entier 1–50 sinon `422 invalid_servings` ; `shownServings` = N ou `servings` ;
+  `quantity` reste la valeur enregistrée, `display` vient de `recipe.FormatLine`) ;
+  `POST` → `201 Recipe`, `PUT /{id}` → `Recipe` (remplacement complet), `DELETE /{id}` →
+  `204`. Erreurs : `422 invalid_recipe` (message de `Validate` affiché tel quel), `409
+  title_taken` (« Une recette porte déjà ce titre. Choisis-en un autre. »), `404
+  not_found`. Corps limité à **256 Kio** (`maxRecipeBody`) pour `POST` et `PUT`.
+- **Tests** : validation en table (`internal/recipe/recipe_test.go`) ; store en intégration
+  (titre pris sans casse ni accents, remplacement complet, étiquettes orphelines, rollback
+  sur ingrédient inconnu) ; serveur : `CA1`, `CA2`, `CA8` et la suppression **contre le vrai
+  store** (`dbHandler`, schéma jetable), validation, `404`, `401` et NF4 sur un faux
+  (`fakeRecipes`, qui sert aussi aux goldens `recipe.json` et `recipe-list.json`).
+- Types TS du §7 ajoutés à `web/src/types.ts` (`Unit`, `Macros`, `RecipeSummary`,
+  `RecipeLine`, `Recipe`, `RecipeInput`).

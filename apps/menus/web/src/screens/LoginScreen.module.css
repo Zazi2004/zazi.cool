@@ -1,0 +1,43 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(120px + env(safe-area-inset-top)) var(--space-6) var(--space-10);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.logo {
+  display: block;
+  width: 88px;
+  height: 88px;
+  border: var(--border-width) solid var(--color-border);
+  /* The app icon keeps the rounded corners of a home screen icon. */
+  border-radius: 20px;
+}
+
+.title {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.tagline {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  line-height: 1.4;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

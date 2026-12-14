@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: menus
+  namespace: menus
+spec:
+  # The server is stateless, but its rate limiting (login and writes) is in memory:
+  # one replica (spec NF9).
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: menus
+  template:
+    metadata:
+      labels:
+        app: menus
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # nonroot user of the distroless image
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: menus
+          # The tag is set by the overlay (git SHA built by the CI).
+          image: ghcr.io/zazi2004/menus
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: BASE_URL
+              value: https://menus.zazi.cool
+            # Behind Traefik: the client IP is read from X-Forwarded-For.
+            - name: TRUST_PROXY
+              value: "true"
+            - name: RATE_LIMIT_LOGIN
+              value: "10"
+            - name: RATE_LIMIT_WRITES
+              value: "120"
+            - name: SHORTCUT_NAME
+              value: Courses zazi
+          envFrom:
+            # DATABASE_URL and ADMIN_PASSWORD_HASH (overlays/prod/secret.enc.yaml).
+            - secretRef:
+                name: menus-env
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          # Spec NF9: same as home. A decoded 4000 x 4000 photo takes about 64 MB, hence
+          # the 192Mi memory limit. To adjust after measurement.
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Photo uploads are streamed (no temporary file), so the root FS stays read-only.
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
