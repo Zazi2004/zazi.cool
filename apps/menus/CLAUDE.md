@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T5 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T6 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -266,3 +266,37 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   (`fakeRecipes`, qui sert aussi aux goldens `recipe.json` et `recipe-list.json`).
 - Types TS du §7 ajoutés à `web/src/types.ts` (`Unit`, `Macros`, `RecipeSummary`,
   `RecipeLine`, `Recipe`, `RecipeInput`).
+
+## Écran Recettes (T6)
+
+- **Écran** (`screens/RecipesScreen.tsx`) : charge `GET /api/recipes` (`listRecipes`) une fois,
+  puis filtre côté front (exception NF2) ; l'ordre est celui du serveur (`title_key`). États :
+  chargement (rien), erreur (`ErrorBanner` + « Réessayer »), première utilisation (liste
+  vide : ni recherche ni puces, deux cartes en pointillés, « Créer ma première recette »),
+  aucun résultat (texte de `noResultText`, « Tout effacer » vide recherche et puces puis rend
+  le focus au titre). Un `role="status"` masqué annonce « N recettes sur M » quand un filtre
+  agit. Le « + » (téléphone) et « Nouvelle recette » (ordinateur, à partir de 1 000 px)
+  mènent à `/recipes/new`.
+- **Filtrage** (`lib/filter.ts`) : `filterRecipes(list, query, tags)` garde les titres dont
+  la clé `fold` contient celle de la recherche **et** qui ont toutes les étiquettes (ET,
+  comparées par clé) ; `allTags` = union des étiquettes, une fois par clé, triée par clé ;
+  `noResultText` construit les textes de l'état « aucun résultat » (« Aucune recette pour
+  « … » », rappel des étiquettes ; sans recherche : « Aucune recette avec toutes ces
+  étiquettes »). Les puces actives sont gardées dans l'ordre de la liste.
+- **Composants** : `Chip` (filtre, `aria-pressed`, jaune si actif ; la variante supprimable
+  viendra en T8), `RecipeImage` (aplat 4:3 + initiale, `role="img"` « {Titre}, sans photo » ;
+  prop `photoId` prévue, la photo s'affiche en T10), `RecipeCard` (image + titre en lien vers
+  `/recipes/{id}`, le lien couvre toute la carte par un `::after` ; le bouton +/✓ viendra en
+  T12, au-dessus de ce lien). `followLink` (`router.ts`) gère le clic d'un lien interne
+  (laisse au navigateur un clic avec modificateur).
+- **Aplat** (`lib/aplatColor.ts`) : code de DESIGN §2 ; palette et blanc de l'initiale
+  (`APLAT_TEXT`) ne vivent que là. La couleur passe par `style.setProperty("--aplat", …)`
+  (CSSOM, permis par la CSP `style-src 'self'`), jamais par un attribut `style`.
+  `initialOf` : premier caractère du titre en majuscule (« Œ » pour « œufs »).
+- **Mise en page** : téléphone, 2 colonnes, puces sur une ligne qui défile (jusqu'aux bords) ;
+  à partir de 1 000 px (même seuil que l'en-tête), titre, recherche et bouton sur une ligne,
+  puces qui passent à la ligne, `repeat(auto-fill, minmax(210px, 1fr))`. Les cartes d'une
+  rangée gardent la même hauteur.
+- **Tests** : `CA7` (`lib/filter.test.ts`), `fold.test.ts` (toutes les paires de
+  `fold.json`, depuis T4), `aplatColor.test.ts` (déterministe, dans la palette, couleurs des
+  maquettes).

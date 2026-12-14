@@ -1,11 +1,12 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { hasSession, logout } from "./api";
 import { Button } from "./components/Button";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { TabBar } from "./components/TabBar";
-import { matchRoute, navigate, tabOf, usePath, type Route } from "./router";
+import { followLink, matchRoute, navigate, tabOf, usePath, type Route } from "./router";
 import { IngredientsScreen } from "./screens/IngredientsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
+import { RecipesScreen } from "./screens/RecipesScreen";
 import { NotFoundScreen, PlaceholderScreen } from "./screens/PlaceholderScreen";
 import icon from "./assets/menus-icon.svg";
 import styles from "./App.module.css";
@@ -61,17 +62,11 @@ export function App() {
     }
   }
 
-  function goHome(e: MouseEvent<HTMLAnchorElement>) {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    navigate("/");
-  }
-
   return (
     <>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <a href="/" className={styles.brand} onClick={goHome}>
+          <a href="/" className={styles.brand} onClick={(e) => followLink(e, "/")}>
             <img className={styles.brandIcon} src={icon} alt="" width={36} height={36} />
             Menus
           </a>
@@ -89,7 +84,7 @@ export function App() {
 function Screen({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
   switch (route.name) {
     case "recipes":
-      return <PlaceholderScreen title="Recettes" />;
+      return <RecipesScreen />;
     case "recipeNew":
       return <PlaceholderScreen title="Nouvelle recette" />;
     case "recipe":
