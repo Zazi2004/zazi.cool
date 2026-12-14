@@ -35,6 +35,13 @@ type Store interface {
 	UpdateRecipe(ctx context.Context, id int64, in recipe.Input) (recipe.Recipe, error)
 	DeleteRecipe(ctx context.Context, id int64) error
 
+	Selection(ctx context.Context) (recipe.Selection, error)
+	SelectRecipe(ctx context.Context, recipeID int64, servings *int) error
+	UnselectRecipe(ctx context.Context, recipeID int64) error
+	SetChoice(ctx context.Context, ingredientID int64, checked bool) error
+	AddExtra(ctx context.Context, label string) error
+	DeleteExtra(ctx context.Context, id int64) error
+	ClearSelection(ctx context.Context) error
 	CreatePhoto(ctx context.Context, p images.Photo) (int64, error)
 	GetPhoto(ctx context.Context, id int64, size images.Size) ([]byte, error)
 }
@@ -99,6 +106,13 @@ func NewHandler(cfg Config) http.Handler {
 	mux.Handle("GET /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.getRecipe)))
 	mux.Handle("PUT /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.updateRecipe)))
 	mux.Handle("DELETE /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.deleteRecipe)))
+	mux.Handle("GET /api/shopping", h.requireSession(http.HandlerFunc(h.getShoppingList)))
+	mux.Handle("DELETE /api/shopping", h.requireSession(http.HandlerFunc(h.clearSelection)))
+	mux.Handle("PUT /api/shopping/recipes/{id}", h.requireSession(http.HandlerFunc(h.selectRecipe)))
+	mux.Handle("DELETE /api/shopping/recipes/{id}", h.requireSession(http.HandlerFunc(h.unselectRecipe)))
+	mux.Handle("PUT /api/shopping/items/{id}", h.requireSession(http.HandlerFunc(h.setChoice)))
+	mux.Handle("POST /api/shopping/extras", h.requireSession(http.HandlerFunc(h.addExtra)))
+	mux.Handle("DELETE /api/shopping/extras/{id}", h.requireSession(http.HandlerFunc(h.deleteExtra)))
 	mux.Handle("POST /api/photos", h.requireSession(http.HandlerFunc(h.createPhoto)))
 	mux.Handle("GET /api/photos/{id}", h.requireSession(http.HandlerFunc(h.getPhoto)))
 	// Any other /api/ URL answers JSON, never the front: 401 without a session (so an

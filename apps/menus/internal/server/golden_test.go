@@ -40,6 +40,7 @@ func TestGoldenFiles(t *testing.T) {
 	writeGolden(t, "recipe", apiRequest(recipes, http.MethodGet, "/api/recipes/1?servings=6", ""))
 	writeGolden(t, "recipe-list", apiRequest(recipes, http.MethodGet, "/api/recipes", ""))
 
+	writeGolden(t, "shopping-list", apiRequest(fakeShoppingHandler(), http.MethodGet, "/api/shopping", ""))
 	writeGolden(t, "photo", uploadPhoto(t, photosHandler(), imagestest.JPEG(t, imagestest.Gradient(40, 30))))
 }
 

@@ -10,13 +10,15 @@ import (
 	"testing/fstest"
 )
 
-// fakeStore answers the probes and, through the embedded fakes, the catalogue, recipe
-// and photo routes (nil in the tests that do not reach them). The recipe rules
-// themselves are tested against the real store (recipes_test.go).
+// fakeStore answers the probes and, through the embedded fakes, the catalogue,
+// recipe, photo and shopping routes (nil in the tests that do not reach them). The recipe and
+// shopping rules themselves are tested against the real store (recipes_test.go,
+// shopping_test.go).
 type fakeStore struct {
 	pingErr error
 	*fakeIngredients
 	*fakeRecipes
+	*fakeShopping
 	*fakePhotos
 }
 

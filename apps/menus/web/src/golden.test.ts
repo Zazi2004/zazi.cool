@@ -5,7 +5,17 @@ import photoGolden from "./golden/photo.json";
 import recipeGolden from "./golden/recipe.json";
 import recipeListGolden from "./golden/recipe-list.json";
 import sessionGolden from "./golden/session.json";
-import type { Ingredient, PhotoUpload, Recipe, RecipeLine, RecipeSummary, Session } from "./types";
+import shoppingListGolden from "./golden/shopping-list.json";
+import type {
+  Ingredient,
+  PhotoUpload,
+  Recipe,
+  RecipeLine,
+  RecipeSummary,
+  Session,
+  ShoppingItem,
+  ShoppingList,
+} from "./types";
 
 // JSON imports widen string literals to `string`; this maps a type to that widened shape
 // so the golden files can be checked against the real types with `satisfies`.
@@ -46,6 +56,13 @@ same<typeof recipeGolden.macros, Recipe["macros"]>(true);
 const recipeList = recipeListGolden satisfies Widen<RecipeSummary[]>;
 same<(typeof recipeListGolden)[number], RecipeSummary>(true);
 
+const shoppingList = shoppingListGolden satisfies Widen<ShoppingList>;
+same<typeof shoppingListGolden, ShoppingList>(true);
+same<(typeof shoppingListGolden.toBuy)[number], ShoppingItem>(true);
+same<(typeof shoppingListGolden.pantry)[number], ShoppingItem>(true);
+same<(typeof shoppingListGolden.recipes)[number], ShoppingList["recipes"][number]>(true);
+same<(typeof shoppingListGolden.extras)[number], ShoppingList["extras"][number]>(true);
+
 const photo = photoGolden satisfies Widen<PhotoUpload>;
 same<typeof photoGolden, PhotoUpload>(true);
 
@@ -79,6 +96,24 @@ describe("golden files", () => {
   it("RecipeSummary[]", () => {
     expect(recipeList.map((r) => r.title)).toEqual(["Curry de lentilles", "Gratin dauphinois"]);
     expect(recipeList[1]?.tags).toEqual([]);
+  });
+
+  it("ShoppingList", () => {
+    expect(shoppingList.toBuy.map((i) => [i.name, i.display, i.checked])).toEqual([
+      ["Lentilles corail", "200 g", true],
+      ["Oignon", "3 pièces", true],
+      ["Riz", "300 g", false],
+    ]);
+    expect(shoppingList.pantry.map((i) => i.checked)).toEqual([false, true]);
+    expect(shoppingList.exportText.split("\n")).toEqual([
+      "Lentilles corail — 200 g",
+      "Oignon — 3 pièces",
+      "Sel",
+      "Papier toilette",
+    ]);
+    expect(shoppingList.shortcutUrl).toMatch(
+      /^shortcuts:\/\/run-shortcut\?name=Courses%20zazi&input=text&text=Lentilles%20corail%20%E2%80%94%20200%20g%0A/,
+    );
   });
 
   it("PhotoUpload", () => {
