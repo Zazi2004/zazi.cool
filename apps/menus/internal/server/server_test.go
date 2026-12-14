@@ -11,13 +11,15 @@ import (
 )
 
 // fakeStore answers the probes and, through the embedded fakes, the catalogue, recipe
-// and shopping routes (nil in the tests that do not reach them). The recipe and shopping
-// rules themselves are tested against the real store (recipes_test.go, shopping_test.go).
+// , photo and shopping routes (nil in the tests that do not reach them). The recipe and
+// shopping rules themselves are tested against the real store (recipes_test.go,
+// shopping_test.go).
 type fakeStore struct {
 	pingErr error
 	*fakeIngredients
 	*fakeRecipes
 	*fakeShopping
+	*fakePhotos
 }
 
 func (f fakeStore) Ping(context.Context) error { return f.pingErr }

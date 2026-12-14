@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"zazi.cool/menus/internal/images/imagestest"
 )
 
 // apiRequest sends a request with a valid session cookie.
@@ -39,6 +41,7 @@ func TestGoldenFiles(t *testing.T) {
 	writeGolden(t, "recipe-list", apiRequest(recipes, http.MethodGet, "/api/recipes", ""))
 
 	writeGolden(t, "shopping-list", apiRequest(fakeShoppingHandler(), http.MethodGet, "/api/shopping", ""))
+	writeGolden(t, "photo", uploadPhoto(t, photosHandler(), imagestest.JPEG(t, imagestest.Gradient(40, 30))))
 }
 
 func writeGolden(t *testing.T, name string, rec *httptest.ResponseRecorder) {

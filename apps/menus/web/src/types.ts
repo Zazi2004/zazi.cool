@@ -99,3 +99,11 @@ export interface ShoppingList {
   /** shortcuts:// URL carrying exportText, built by Go. */
   shortcutUrl: string;
 }
+
+/**
+ * Answer of POST /api/photos (`201 {id}` in the §7 table): the id to put in
+ * RecipeInput.photoId. The photo is served by GET /api/photos/{id}?size=card|full.
+ */
+export interface PhotoUpload {
+  id: number;
+}

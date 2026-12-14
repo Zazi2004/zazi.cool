@@ -596,12 +596,12 @@ Spec §5 « Recettes », F4, CA7. DESIGN D§1 (aplat), D§2 (`Chip`, `RecipeCard
   route affiche le placeholder de T1).
 
 ### Critères de fin
-- [ ] Test `CA7` (Vitest, `filter.test.ts`) : trois recettes « végé » dont une « rapide » →
+- [x] Test `CA7` (Vitest, `filter.test.ts`) : trois recettes « végé » dont une « rapide » →
       les deux puces ne gardent qu'une recette ; « creme » trouve « Crème brûlée ».
-- [ ] `fold.test.ts` vérifie toutes les paires de `fold.json`.
-- [ ] Test de `aplatColor` (déterministe, dans la palette).
-- [ ] Manuel : cinq maquettes reproduites, clair et sombre, 360 px, grille bureau.
-- [ ] `apps/menus/CLAUDE.md` : section « Écran Recettes ».
+- [x] `fold.test.ts` vérifie toutes les paires de `fold.json`.
+- [x] Test de `aplatColor` (déterministe, dans la palette).
+- [x] Manuel : cinq maquettes reproduites, clair et sombre, 360 px, grille bureau.
+- [x] `apps/menus/CLAUDE.md` : section « Écran Recettes ».
 
 ---
 
@@ -797,18 +797,18 @@ Spec §7 (routes photos, codes d'erreur des photos, paragraphe sur les orpheline
 - La limitation des écritures (T1) s'applique aussi aux envois de photos.
 
 ### Critères de fin
-- [ ] Test `CA4` : JPEG 4 000 × 3 000 généré dans le test avec un bloc EXIF contenant une
+- [x] Test `CA4` : JPEG 4 000 × 3 000 généré dans le test avec un bloc EXIF contenant une
       position GPS → `full` fait 1 600 px de large, `card` 480 × 480, aucun des deux ne
       contient de segment APP1/`Exif` ; fichier de 11 Mo → `413` ; GIF → `415`.
-- [ ] Test `CA4b` (API) : image 1 000 × 1 000 → `full` en 1 000 × 750 recadrée au centre
+- [x] Test `CA4b` (API) : image 1 000 × 1 000 → `full` en 1 000 × 750 recadrée au centre
       (vérifier un pixel témoin du haut retiré) ; 1 600 × 1 190 (dans la tolérance) n'est
       pas recadrée.
-- [ ] Test `CA5` : remplacer la photo d'une recette supprime l'ancienne ligne de `photos` ;
+- [x] Test `CA5` : remplacer la photo d'une recette supprime l'ancienne ligne de `photos` ;
       retirer la photo et supprimer la recette aussi ; une photo orpheline de 25 h est
       purgée, une de 23 h et une rattachée sont gardées.
-- [ ] Tests : PNG transparent → JPEG ; côté de 4 001 px → `422` ; fichier illisible → `422` ;
+- [x] Tests : PNG transparent → JPEG ; côté de 4 001 px → `422` ; fichier illisible → `422` ;
       `size=foo` → `422` ; en-tête `Cache-Control`.
-- [ ] `apps/menus/CLAUDE.md` : section « Photos ».
+- [x] `apps/menus/CLAUDE.md` : section « Photos ».
 
 ---
 

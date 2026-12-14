@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import ingredientGolden from "./golden/ingredient.json";
 import ingredientListGolden from "./golden/ingredient-list.json";
+import photoGolden from "./golden/photo.json";
 import recipeGolden from "./golden/recipe.json";
 import recipeListGolden from "./golden/recipe-list.json";
 import sessionGolden from "./golden/session.json";
 import shoppingListGolden from "./golden/shopping-list.json";
 import type {
   Ingredient,
+  PhotoUpload,
   Recipe,
   RecipeLine,
   RecipeSummary,
@@ -61,6 +63,9 @@ same<(typeof shoppingListGolden.pantry)[number], ShoppingItem>(true);
 same<(typeof shoppingListGolden.recipes)[number], ShoppingList["recipes"][number]>(true);
 same<(typeof shoppingListGolden.extras)[number], ShoppingList["extras"][number]>(true);
 
+const photo = photoGolden satisfies Widen<PhotoUpload>;
+same<typeof photoGolden, PhotoUpload>(true);
+
 // The checks above are compile-time (tsc runs before vitest in `npm test`); these make
 // sure the files are loaded and carry what the screens rely on.
 describe("golden files", () => {
@@ -109,5 +114,9 @@ describe("golden files", () => {
     expect(shoppingList.shortcutUrl).toMatch(
       /^shortcuts:\/\/run-shortcut\?name=Courses%20zazi&input=text&text=Lentilles%20corail%20%E2%80%94%20200%20g%0A/,
     );
+  });
+
+  it("PhotoUpload", () => {
+    expect(photo).toEqual({ id: 1 });
   });
 });

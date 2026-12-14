@@ -20,7 +20,7 @@ func TestMigrationsOnEmptyDatabase(t *testing.T) {
 		t.Fatalf("migrate again: %v", err)
 	}
 
-	for _, table := range []string{"sessions", "ingredients", "tags", "recipes", "recipe_ingredients", "recipe_tags"} {
+	for _, table := range []string{"sessions", "ingredients", "tags", "recipes", "recipe_ingredients", "recipe_tags", "photos"} {
 		var exists bool
 		err := pool.QueryRow(ctx,
 			`SELECT EXISTS (SELECT 1 FROM information_schema.tables

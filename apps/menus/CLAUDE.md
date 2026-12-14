@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T5 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T6, T9 et T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -239,7 +239,7 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   espaces autour, étiquettes dédoublonnées par clé (la première graphie gagne ; la limite de
   10 se compte après). Bornes du §4 en constantes (`MaxTitle`… `MaxMacro`) ; décimales
   vérifiées par `hasAtMostDecimals` (tolérance `1e-6`, 3 pour une quantité, 1 pour une
-  macro). `photoId` non nul → `422` jusqu'à T9. Erreurs : `*ValidationError`,
+  macro). `photoId` < 1 → `422` ; son existence est vérifiée par le store (T9). Erreurs : `*ValidationError`,
   `ErrTitleTaken`, `ErrNotFound` (partagée avec les ingrédients).
 - **Store** (`internal/store/recipes.go`) : `ListRecipes` en une requête (étiquettes par
   sous-requête `ARRAY(…)` triée par clé, `{}` si aucune) ; `GetRecipe` en deux (recette +
@@ -266,6 +266,83 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   (`fakeRecipes`, qui sert aussi aux goldens `recipe.json` et `recipe-list.json`).
 - Types TS du §7 ajoutés à `web/src/types.ts` (`Unit`, `Macros`, `RecipeSummary`,
   `RecipeLine`, `Recipe`, `RecipeInput`).
+
+## Écran Recettes (T6)
+
+- **Écran** (`screens/RecipesScreen.tsx`) : charge `GET /api/recipes` (`listRecipes`) une fois,
+  puis filtre côté front (exception NF2) ; l'ordre est celui du serveur (`title_key`). États :
+  chargement (rien), erreur (`ErrorBanner` + « Réessayer »), première utilisation (liste
+  vide : ni recherche ni puces, deux cartes en pointillés, « Créer ma première recette »),
+  aucun résultat (texte de `noResultText`, « Tout effacer » vide recherche et puces puis rend
+  le focus au titre). Un `role="status"` masqué annonce « N recettes sur M » quand un filtre
+  agit. Le « + » (téléphone) et « Nouvelle recette » (ordinateur, à partir de 1 000 px)
+  mènent à `/recipes/new`.
+- **Filtrage** (`lib/filter.ts`) : `filterRecipes(list, query, tags)` garde les titres dont
+  la clé `fold` contient celle de la recherche **et** qui ont toutes les étiquettes (ET,
+  comparées par clé) ; `allTags` = union des étiquettes, une fois par clé, triée par clé ;
+  `noResultText` construit les textes de l'état « aucun résultat » (« Aucune recette pour
+  « … » », rappel des étiquettes ; sans recherche : « Aucune recette avec toutes ces
+  étiquettes »). Les puces actives sont gardées dans l'ordre de la liste.
+- **Composants** : `Chip` (filtre, `aria-pressed`, jaune si actif ; la variante supprimable
+  viendra en T8), `RecipeImage` (aplat 4:3 + initiale, `role="img"` « {Titre}, sans photo » ;
+  prop `photoId` prévue, la photo s'affiche en T10), `RecipeCard` (image + titre en lien vers
+  `/recipes/{id}`, le lien couvre toute la carte par un `::after` ; le bouton +/✓ viendra en
+  T12, au-dessus de ce lien). `followLink` (`router.ts`) gère le clic d'un lien interne
+  (laisse au navigateur un clic avec modificateur).
+- **Aplat** (`lib/aplatColor.ts`) : code de DESIGN §2 ; palette et blanc de l'initiale
+  (`APLAT_TEXT`) ne vivent que là. La couleur passe par `style.setProperty("--aplat", …)`
+  (CSSOM, permis par la CSP `style-src 'self'`), jamais par un attribut `style`.
+  `initialOf` : premier caractère du titre en majuscule (« Œ » pour « œufs »).
+- **Mise en page** : téléphone, 2 colonnes, puces sur une ligne qui défile (jusqu'aux bords) ;
+  à partir de 1 000 px (même seuil que l'en-tête), titre, recherche et bouton sur une ligne,
+  puces qui passent à la ligne, `repeat(auto-fill, minmax(210px, 1fr))`. Les cartes d'une
+  rangée gardent la même hauteur.
+- **Tests** : `CA7` (`lib/filter.test.ts`), `fold.test.ts` (toutes les paires de
+  `fold.json`, depuis T4), `aplatColor.test.ts` (déterministe, dans la palette, couleurs des
+  maquettes).
+
+## Photos (API, T9)
+
+- **Schéma** (`migrations/003_photos.sql`) : `photos` (`"full"` et `card` en `bytea`,
+  `created_at`) et `recipes.photo_id` (fk nullable, **unique** : une photo appartient à une
+  recette au plus). `full` est un mot réservé de PostgreSQL : toujours l'écrire `"full"`.
+- **Traitement** (`internal/images`, fonctions pures, dérivé de `home`) : `DecodeConfig`
+  avant le décodage ; JPEG ou PNG seulement (`ErrFormat` si un autre format d'image est
+  reconnu par `http.DetectContentType`, `ErrUnreadable` pour tout le reste, JPEG cassé
+  compris), côté > 4 000 px → `ErrTooLarge`. Recadrage au centre en 4:3 si le rapport
+  s'écarte de plus de 1 % ; `full` ≤ 1 600 × 1 200, `card` = carré central de la photo 4:3
+  (côté = hauteur) ≤ 480 × 480 ; jamais d'agrandissement. Toujours du JPEG qualité 85, la
+  transparence aplatie sur du blanc ; le ré-encodage retire EXIF et GPS.
+- **Réduction maison** (`internal/images/resize.go`), sans `golang.org/x/image` (prévu par
+  la tâche, non ajouté) : ses filtres de qualité allouent un tampon de 32 octets par colonne
+  de sortie et ligne source (environ 150 Mo pour 4 000 × 3 000), au-delà des 192 Mi du pod.
+  Ici, moyenne par surface (filtre boîte) en lisant la source ligne par ligne via
+  `image/draw` : pic mesuré d'environ 40 Mo pour un JPEG de 4 000 × 3 000 et 86 Mo pour un
+  PNG de 4 000 × 4 000.
+- **API** (`internal/server/photos.go`) : `POST /api/photos` (`multipart/form-data`, champ
+  `file`, lu en flux par `MultipartReader`, jamais `ParseMultipartForm`) → `201 {id}` ;
+  corps limité à 10 Mio + 64 Kio d'enveloppe, fichier lu à 10 Mio + 1 octet → `413
+  too_large` ; autre format → `415 unsupported_format` ; illisible ou trop grand → `422
+  invalid_photo` ; pas de champ `file` ou pas de multipart → `400`. `jsonOnly` (copie de
+  `habits`) n'accepte `multipart/form-data` que pour cette route. **Une photo traitée à la
+  fois** : sémaphore `photoSlot` (canal d'une place) ; un second envoi attend, ou abandonne
+  si le client part. La limitation des écritures compte les envois.
+  `GET /api/photos/{id}?size=card|full` → `image/jpeg`, `Cache-Control: private,
+  max-age=31536000, immutable` ; `size` absent ou inconnu → `422 invalid_size` ; inconnue →
+  `404`. Sous session (`401` sinon). Golden `photo.json`, type TS `PhotoUpload`.
+- **Rattachement** (`internal/store/recipes.go`) : `photoId` inconnu (fk) ou déjà pris
+  par une autre recette (unique) → `ValidationError` (`422 invalid_recipe`), distinguées du
+  titre pris par le nom de la contrainte. `PUT` lit l'ancienne photo `FOR UPDATE` et la
+  supprime si elle change ; `DELETE` la supprime (`RETURNING photo_id`), dans la même
+  transaction que la recette.
+- **Purge** (`Store.DeleteOrphanPhotos(ctx, cutoff)`, l'horloge vient de l'appelant) :
+  photos sans recette créées avant `now − 24 h`, au démarrage puis toutes les heures dans
+  la boucle `cleanUp` de `cmd/menus/main.go` (avec les sessions), arrêtée avec le contexte.
+- **Tests** : `images_test.go` (CA4, CA4b, PNG transparent, erreurs, filtre boîte),
+  `internal/images/imagestest` (images de test, JPEG avec EXIF GPS) ; `photos_test.go`
+  du serveur (CA4, CA4b, erreurs, cache, session, débit, sémaphore sur un faux ; CA5 de bout
+  en bout sur le vrai store) ; `store/photos_test.go` (CA5 : remplacement, retrait,
+  suppression, purge 25 h / 23 h / rattachée).
 
 ## Sélection et courses (API, T11)
 

@@ -311,7 +311,7 @@ func TestRecipeValidationErrors(t *testing.T) {
 		{"no title", `{"title":"","servings":4}`},
 		{"no servings", `{"title":"Curry"}`},
 		{"51 servings", `{"title":"Curry","servings":51}`},
-		{"photo before T9", `{"title":"Curry","servings":4,"photoId":3}`},
+		{"photo id 0", `{"title":"Curry","servings":4,"photoId":0}`},
 		{"unit without quantity", `{"title":"Curry","servings":4,"ingredients":[{"ingredientId":1,"quantity":null,"unit":"g","note":""}]}`},
 		{"unknown unit", `{"title":"Curry","servings":4,"ingredients":[{"ingredientId":1,"quantity":2,"unit":"cup","note":""}]}`},
 		{"quantity with 4 decimals", `{"title":"Curry","servings":4,"ingredients":[{"ingredientId":1,"quantity":0.1234,"unit":"g","note":""}]}`},
