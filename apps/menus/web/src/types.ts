@@ -12,3 +12,67 @@ export interface ApiErrorBody {
 export interface Session {
   authenticated: boolean;
 }
+
+/** An entry of the ingredient catalogue; usedBy counts the recipes that use it. */
+export interface Ingredient {
+  id: number;
+  name: string;
+  pantry: boolean;
+  usedBy: number;
+}
+
+/** 409 of POST /api/ingredients: the name is taken, `ingredient` is the existing one (CA6). */
+export interface IngredientExistsBody extends ApiErrorBody {
+  ingredient: Ingredient;
+}
+
+export type Unit = "g" | "kg" | "ml" | "cl" | "l" | "piece" | "tbsp" | "tsp" | "pinch";
+
+/** Nutrition values of one serving; null = not given. */
+export interface Macros {
+  kcal: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+}
+
+/** A recipe of GET /api/recipes, sorted by title (case and accents ignored). */
+export interface RecipeSummary {
+  id: number;
+  title: string;
+  servings: number;
+  tags: string[];
+  photoId: number | null;
+}
+
+export interface RecipeLine {
+  ingredientId: number;
+  name: string;
+  pantry: boolean;
+  quantity: number | null;
+  unit: Unit | null;
+  note: string;
+  /** Quantity rounded and formatted by Go ("150 g", "" when none). */
+  display: string;
+}
+
+/** GET /api/recipes/{id}?servings=N, and the answer of POST and PUT. */
+export interface Recipe extends RecipeSummary {
+  /** = servings unless ?servings=N. */
+  shownServings: number;
+  ingredients: RecipeLine[];
+  steps: string[];
+  /** Per serving. */
+  macros: Macros;
+}
+
+/** Body of POST /api/recipes and PUT /api/recipes/{id} (full replacement). */
+export interface RecipeInput {
+  title: string;
+  servings: number;
+  tags: string[];
+  photoId: number | null;
+  ingredients: { ingredientId: number; quantity: number | null; unit: Unit | null; note: string }[];
+  steps: string[];
+  macros: Macros;
+}

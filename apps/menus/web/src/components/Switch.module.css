@@ -1,0 +1,71 @@
+.switch {
+  flex: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-target);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Hidden but focusable: the track shows the focus ring instead. */
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.track {
+  display: flex;
+  justify-content: flex-start;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.thumb {
+  width: 20px;
+  height: 20px;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  transition: transform var(--duration-fast) var(--easing);
+}
+
+/* On: the square moves right, on the yellow track (same colors in both themes). */
+.input:checked + .track {
+  border-color: var(--color-on-highlight);
+  background: var(--color-highlight);
+}
+
+.input:checked + .track .thumb {
+  border-color: var(--color-on-highlight);
+  background: var(--color-on-highlight);
+  transform: translateX(22px);
+}
+
+.input:focus-visible + .track {
+  outline: var(--border-width-focus) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.input:disabled + .track {
+  opacity: 0.6;
+}
+
+.switch:has(.input:disabled) {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}

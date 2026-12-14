@@ -4,6 +4,7 @@ import { Button } from "./components/Button";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { TabBar } from "./components/TabBar";
 import { matchRoute, navigate, tabOf, usePath, type Route } from "./router";
+import { IngredientsScreen } from "./screens/IngredientsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { NotFoundScreen, PlaceholderScreen } from "./screens/PlaceholderScreen";
 import icon from "./assets/menus-icon.svg";
@@ -98,13 +99,7 @@ function Screen({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
     case "shopping":
       return <PlaceholderScreen title="Courses" />;
     case "ingredients":
-      return (
-        <PlaceholderScreen title="Ingrédients">
-          <button type="button" className={styles.logout} onClick={onSignOut}>
-            Se déconnecter
-          </button>
-        </PlaceholderScreen>
-      );
+      return <IngredientsScreen onSignOut={onSignOut} />;
     case "login":
       // Signed in: the effect above leaves /login for /.
       return null;

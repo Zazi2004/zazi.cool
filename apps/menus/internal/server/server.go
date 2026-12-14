@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"zazi.cool/menus/internal/ratelimit"
+	"zazi.cool/menus/internal/recipe"
 )
 
 // readyTimeout bounds the database check of /readyz so a stuck database cannot hang probes.
@@ -21,6 +22,17 @@ const readyTimeout = 2 * time.Second
 // it, and tests pass a fake.
 type Store interface {
 	Ping(ctx context.Context) error
+
+	ListIngredients(ctx context.Context) ([]recipe.Ingredient, error)
+	CreateIngredient(ctx context.Context, name string, pantry bool) (recipe.Ingredient, error)
+	UpdateIngredient(ctx context.Context, id int64, p recipe.IngredientPatch) (recipe.Ingredient, error)
+	DeleteIngredient(ctx context.Context, id int64) error
+
+	ListRecipes(ctx context.Context) ([]recipe.Summary, error)
+	GetRecipe(ctx context.Context, id int64) (recipe.Recipe, error)
+	CreateRecipe(ctx context.Context, in recipe.Input) (recipe.Recipe, error)
+	UpdateRecipe(ctx context.Context, id int64, in recipe.Input) (recipe.Recipe, error)
+	DeleteRecipe(ctx context.Context, id int64) error
 }
 
 // Authenticator checks the password and handles sessions. *auth.Manager satisfies it.
@@ -70,6 +82,16 @@ func NewHandler(cfg Config) http.Handler {
 	mux.Handle("POST /api/login", h.rateLimited(loginLimiter, h.login))
 	mux.HandleFunc("POST /api/logout", h.logout)
 	mux.Handle("GET /api/session", h.requireSession(http.HandlerFunc(h.session)))
+
+	mux.Handle("GET /api/ingredients", h.requireSession(http.HandlerFunc(h.listIngredients)))
+	mux.Handle("POST /api/ingredients", h.requireSession(http.HandlerFunc(h.createIngredient)))
+	mux.Handle("PATCH /api/ingredients/{id}", h.requireSession(http.HandlerFunc(h.updateIngredient)))
+	mux.Handle("DELETE /api/ingredients/{id}", h.requireSession(http.HandlerFunc(h.deleteIngredient)))
+	mux.Handle("GET /api/recipes", h.requireSession(http.HandlerFunc(h.listRecipes)))
+	mux.Handle("POST /api/recipes", h.requireSession(http.HandlerFunc(h.createRecipe)))
+	mux.Handle("GET /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.getRecipe)))
+	mux.Handle("PUT /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.updateRecipe)))
+	mux.Handle("DELETE /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.deleteRecipe)))
 	// Any other /api/ URL answers JSON, never the front: 401 without a session (so an
 	// unknown URL does not reveal which routes exist), 404 with one.
 	mux.Handle("/api/", h.requireSession(http.HandlerFunc(apiNotFound)))

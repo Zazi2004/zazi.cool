@@ -29,6 +29,14 @@ func apiRequest(h http.Handler, method, path, body string) *httptest.ResponseRec
 func TestGoldenFiles(t *testing.T) {
 	h := NewHandler(testConfig())
 	writeGolden(t, "session", apiRequest(h, http.MethodGet, "/api/session", ""))
+	writeGolden(t, "ingredient", apiRequest(h, http.MethodPost, "/api/ingredients", `{"name":"Lait de coco"}`))
+
+	catalogue, _ := catalogueHandler()
+	writeGolden(t, "ingredient-list", apiRequest(catalogue, http.MethodGet, "/api/ingredients", ""))
+
+	recipes := fakeRecipesHandler()
+	writeGolden(t, "recipe", apiRequest(recipes, http.MethodGet, "/api/recipes/1?servings=6", ""))
+	writeGolden(t, "recipe-list", apiRequest(recipes, http.MethodGet, "/api/recipes", ""))
 }
 
 func writeGolden(t *testing.T, name string, rec *httptest.ResponseRecorder) {

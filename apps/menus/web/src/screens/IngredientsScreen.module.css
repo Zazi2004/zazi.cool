@@ -1,0 +1,189 @@
+.screen {
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-5) var(--space-8);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.search {
+  margin-top: 14px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-2);
+}
+
+.content > [role="alert"] {
+  margin-top: var(--space-3);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.letter {
+  margin-top: 14px;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-size: 15px;
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.nameText {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+
+.usage {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.3;
+}
+
+.delete {
+  flex: none;
+  min-height: var(--hit-target);
+  padding: 0 var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.delete:disabled {
+  color: var(--color-disabled-text);
+}
+
+.renameRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.renameForm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.renameInput {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 10px;
+  border: var(--border-width-focus) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* 17 px: at least 16 px, or iOS zooms on focus. */
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.renameInput[aria-invalid="true"] {
+  border-color: var(--color-accent);
+}
+
+.confirm,
+.cancel {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+}
+
+.confirm {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.confirm:disabled {
+  border-color: var(--color-disabled-border);
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+}
+
+.cancel {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.logout {
+  align-self: flex-start;
+  min-height: var(--hit-target);
+  margin-top: var(--space-6);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+}
+
+@media (min-width: 1000px) {
+  .screen {
+    max-width: 720px;
+    padding: var(--space-8) 0 var(--space-10);
+  }
+
+  .title {
+    font-size: 44px;
+    letter-spacing: -0.03em;
+  }
+}

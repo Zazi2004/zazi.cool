@@ -48,8 +48,8 @@ Structure de `DESIGN.md` §2 (`web/src/components/`, `web/src/screens/`, `web/sr
 | Tâche | Crée |
 |-------|------|
 | T1 | `styles/tokens.css`, `styles/global.css`, police, `Button`, `IconButton`, `TextField`, `ErrorBanner`, `TabBar` (sans pastille), coquille d'app (`App.tsx`), `LoginScreen`, routeur, client API |
-| T4 | `SearchField`, `Switch`, `IngredientsScreen` |
-| T6 | `lib/aplatColor.ts`, `lib/fold.ts`, `RecipeImage`, `RecipeCard` (sans bouton +), `Chip`, `RecipesScreen` |
+| T4 | `SearchField`, `Switch`, `IngredientsScreen`, `lib/fold.ts` (avancé de T6 pour la recherche) |
+| T6 | `lib/aplatColor.ts`, `RecipeImage`, `RecipeCard` (sans bouton +), `Chip`, `RecipesScreen` |
 | T7 | `Stepper`, `Sheet`, `Tag`, `IngredientList`, `MacrosBlock`, `RecipeScreen` |
 | T8 | `TopBar`, `IngredientRowEditor`, `IngredientSheet`, `StepEditor`, `RecipeFormScreen`, `lib/quantity.ts` |
 | T10 | `PhotoField`, `CropScreen` |
@@ -471,15 +471,15 @@ Spec §4 « Ingrédient (catalogue) », §5 « Ingrédients », §7 (routes `/ap
 - `PATCH` ne modifie que les champs présents (`name?`, `pantry?`).
 
 ### Critères de fin
-- [ ] Tests store (intégration) : création, doublon « Oignon » / « oignon » →
+- [x] Tests store (intégration) : création, doublon « Oignon » / « oignon » →
       `ErrNameTaken` avec l'existant, renommage, `usedBy` (recette insérée directement en
       SQL dans le test), suppression refusée si utilisé.
-- [ ] Tests serveur en table : `CA6` (API) : `POST` « Oignon » alors qu'« oignon » existe →
+- [x] Tests serveur en table : `CA6` (API) : `POST` « Oignon » alors qu'« oignon » existe →
       `409` + `ingredient` ; `DELETE` d'un ingrédient utilisé → `409` ; nom vide ou de 61
       caractères → `422` ; sans session → `401`.
-- [ ] Goldens `ingredient.json`, `ingredient-list.json` vérifiés côté TS.
-- [ ] Manuel : page Ingrédients conforme aux trois maquettes, clair et sombre, 360 px.
-- [ ] `apps/menus/CLAUDE.md` : section « Catalogue d'ingrédients ».
+- [x] Goldens `ingredient.json`, `ingredient-list.json` vérifiés côté TS.
+- [x] Manuel : page Ingrédients conforme aux trois maquettes, clair et sombre, 360 px.
+- [x] `apps/menus/CLAUDE.md` : section « Catalogue d'ingrédients ».
 
 ---
 
@@ -536,21 +536,21 @@ CA8, CA15.
   limite par route préparée en T1.
 
 ### Critères de fin
-- [ ] Test `CA1` (intégration serveur + store) : créer « Curry de lentilles » (4 portions,
+- [x] Test `CA1` (intégration serveur + store) : créer « Curry de lentilles » (4 portions,
       200 g de lentilles corail, 1 pièce d'oignon note « émincé », 1 c. à soupe de curry
       placard), le relire : identique, note comprise ; créer « curry de LENTILLES » → `409`.
-- [ ] Test `CA2` (API) : ajouter une ligne, permuter deux étapes, retirer une étiquette, relire ;
+- [x] Test `CA2` (API) : ajouter une ligne, permuter deux étapes, retirer une étiquette, relire ;
       l'étiquette retirée n'est plus utilisée → absente de la table `tags` et de
       `GET /api/recipes`.
-- [ ] Test `CA8` (API) : `GET /api/recipes/{id}?servings=6` → « 300 g », « 2 pièces »,
+- [x] Test `CA8` (API) : `GET /api/recipes/{id}?servings=6` → « 300 g », « 2 pièces »,
       « 1,5 c. à soupe » ; `servings` enregistré toujours 4 ; `?servings=0` et `51` → `422`.
-- [ ] Test NF4 : une recette de 40 étapes de 2 000 caractères (environ 80 Ko) est acceptée ;
+- [x] Test NF4 : une recette de 40 étapes de 2 000 caractères (environ 80 Ko) est acceptée ;
       un corps de 256 Ko + 1 octet → `413`.
-- [ ] Tests de validation en table (une ligne par règle ci-dessus, bornes supérieures et
+- [x] Tests de validation en table (une ligne par règle ci-dessus, bornes supérieures et
       nombre de décimales compris) ; `photoId` non nul →
       `422` (jusqu'à T9) ; recette inconnue → `404`.
-- [ ] `CA15` : goldens `recipe.json` et `recipe-list.json` générés et vérifiés côté TS.
-- [ ] `apps/menus/CLAUDE.md` : section « Recettes (API) ».
+- [x] `CA15` : goldens `recipe.json` et `recipe-list.json` générés et vérifiés côté TS.
+- [x] `apps/menus/CLAUDE.md` : section « Recettes (API) ».
 
 ---
 
