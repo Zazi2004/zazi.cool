@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"zazi.cool/menus/internal/recipe"
 )
@@ -18,13 +19,13 @@ const tagsColumn = `ARRAY(SELECT t.name FROM recipe_tags rt JOIN tags t ON t.id 
 // tags, in a single query.
 func (s *Store) ListRecipes(ctx context.Context) ([]recipe.Summary, error) {
 	rows, err := s.pool.Query(ctx,
-		`SELECT r.id, r.title, r.servings, `+tagsColumn+` FROM recipes r ORDER BY r.title_key, r.id`)
+		`SELECT r.id, r.title, r.servings, `+tagsColumn+`, r.photo_id FROM recipes r ORDER BY r.title_key, r.id`)
 	if err != nil {
 		return nil, fmt.Errorf("list recipes: %w", err)
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (recipe.Summary, error) {
 		var sum recipe.Summary
-		err := row.Scan(&sum.ID, &sum.Title, &sum.Servings, &sum.Tags)
+		err := row.Scan(&sum.ID, &sum.Title, &sum.Servings, &sum.Tags, &sum.PhotoID)
 		return sum, err
 	})
 	if err != nil {
@@ -48,9 +49,9 @@ func getRecipe(ctx context.Context, q querier, id int64) (recipe.Recipe, error) 
 	var rec recipe.Recipe
 	m := &rec.Macros
 	err := q.QueryRow(ctx,
-		`SELECT r.id, r.title, r.servings, `+tagsColumn+`, r.steps, r.kcal, r.protein, r.carbs, r.fat
+		`SELECT r.id, r.title, r.servings, `+tagsColumn+`, r.photo_id, r.steps, r.kcal, r.protein, r.carbs, r.fat
 		 FROM recipes r WHERE r.id = $1`, id).
-		Scan(&rec.ID, &rec.Title, &rec.Servings, &rec.Tags, &rec.Steps, &m.Kcal, &m.Protein, &m.Carbs, &m.Fat)
+		Scan(&rec.ID, &rec.Title, &rec.Servings, &rec.Tags, &rec.PhotoID, &rec.Steps, &m.Kcal, &m.Protein, &m.Carbs, &m.Fat)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return recipe.Recipe{}, recipe.ErrNotFound
 	}
@@ -78,18 +79,19 @@ func getRecipe(ctx context.Context, q querier, id int64) (recipe.Recipe, error) 
 
 // CreateRecipe stores a validated recipe (recipe.Input.Validate) with its lines and tags
 // in one transaction, and returns it as read back. A title whose key is taken gives
-// recipe.ErrTitleTaken; an unknown ingredient, a *recipe.ValidationError.
+// recipe.ErrTitleTaken; an unknown ingredient or photo, or a photo another recipe
+// already has, a *recipe.ValidationError.
 func (s *Store) CreateRecipe(ctx context.Context, in recipe.Input) (recipe.Recipe, error) {
 	var rec recipe.Recipe
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		var id int64
 		m := in.Macros
 		err := tx.QueryRow(ctx,
-			`INSERT INTO recipes (title, title_key, servings, steps, kcal, protein, carbs, fat)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-			in.Title, recipe.Key(in.Title), in.Servings, in.Steps, m.Kcal, m.Protein, m.Carbs, m.Fat).Scan(&id)
+			`INSERT INTO recipes (title, title_key, servings, steps, kcal, protein, carbs, fat, photo_id)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+			in.Title, recipe.Key(in.Title), in.Servings, in.Steps, m.Kcal, m.Protein, m.Carbs, m.Fat, in.PhotoID).Scan(&id)
 		if err != nil {
-			return titleError(err)
+			return writeError(err)
 		}
 		if err := writeChildren(ctx, tx, id, in); err != nil {
 			return err
@@ -103,23 +105,36 @@ func (s *Store) CreateRecipe(ctx context.Context, in recipe.Input) (recipe.Recip
 	return rec, nil
 }
 
-// UpdateRecipe replaces a recipe as a whole (fields, lines, steps, tags) in one
-// transaction and returns it as read back. Errors are those of CreateRecipe, plus
-// recipe.ErrNotFound.
+// UpdateRecipe replaces a recipe as a whole (fields, photo, lines, steps, tags) in one
+// transaction and returns it as read back. A photo replaced or removed is deleted in
+// the same transaction. Errors are those of CreateRecipe, plus recipe.ErrNotFound.
 func (s *Store) UpdateRecipe(ctx context.Context, id int64, in recipe.Input) (recipe.Recipe, error) {
 	var rec recipe.Recipe
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		m := in.Macros
-		tag, err := tx.Exec(ctx,
-			`UPDATE recipes SET title = $2, title_key = $3, servings = $4, steps = $5,
-			   kcal = $6, protein = $7, carbs = $8, fat = $9, updated_at = now()
-			 WHERE id = $1`,
-			id, in.Title, recipe.Key(in.Title), in.Servings, in.Steps, m.Kcal, m.Protein, m.Carbs, m.Fat)
-		if err != nil {
-			return titleError(err)
-		}
-		if tag.RowsAffected() == 0 {
+		// FOR UPDATE locks the row: a concurrent write of the same recipe waits, so the
+		// old photo read here is the one this update replaces.
+		var oldPhoto *int64
+		err := tx.QueryRow(ctx, `SELECT photo_id FROM recipes WHERE id = $1 FOR UPDATE`, id).Scan(&oldPhoto)
+		if errors.Is(err, pgx.ErrNoRows) {
 			return recipe.ErrNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("lock recipe: %w", err)
+		}
+
+		m := in.Macros
+		_, err = tx.Exec(ctx,
+			`UPDATE recipes SET title = $2, title_key = $3, servings = $4, steps = $5,
+			   kcal = $6, protein = $7, carbs = $8, fat = $9, photo_id = $10, updated_at = now()
+			 WHERE id = $1`,
+			id, in.Title, recipe.Key(in.Title), in.Servings, in.Steps, m.Kcal, m.Protein, m.Carbs, m.Fat, in.PhotoID)
+		if err != nil {
+			return writeError(err)
+		}
+		if oldPhoto != nil && (in.PhotoID == nil || *in.PhotoID != *oldPhoto) {
+			if err := deletePhoto(ctx, tx, oldPhoto); err != nil {
+				return err
+			}
 		}
 		if _, err := tx.Exec(ctx, `DELETE FROM recipe_ingredients WHERE recipe_id = $1`, id); err != nil {
 			return fmt.Errorf("delete lines: %w", err)
@@ -139,16 +154,20 @@ func (s *Store) UpdateRecipe(ctx context.Context, id int64, in recipe.Input) (re
 	return rec, nil
 }
 
-// DeleteRecipe removes a recipe (its lines and tag links go by cascade) and the tags no
-// other recipe uses, or returns recipe.ErrNotFound.
+// DeleteRecipe removes a recipe (its lines and tag links go by cascade), its photo and
+// the tags no other recipe uses, or returns recipe.ErrNotFound.
 func (s *Store) DeleteRecipe(ctx context.Context, id int64) error {
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		tag, err := tx.Exec(ctx, `DELETE FROM recipes WHERE id = $1`, id)
+		var photo *int64
+		err := tx.QueryRow(ctx, `DELETE FROM recipes WHERE id = $1 RETURNING photo_id`, id).Scan(&photo)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return recipe.ErrNotFound
+		}
 		if err != nil {
 			return err
 		}
-		if tag.RowsAffected() == 0 {
-			return recipe.ErrNotFound
+		if err := deletePhoto(ctx, tx, photo); err != nil {
+			return err
 		}
 		return deleteOrphanTags(ctx, tx)
 	})
@@ -158,9 +177,20 @@ func (s *Store) DeleteRecipe(ctx context.Context, id int64) error {
 	return nil
 }
 
-// titleError turns the unique violation of title_key into recipe.ErrTitleTaken.
-func titleError(err error) error {
-	if isPgError(err, uniqueViolation) {
+// writeError turns the constraint violations of a write to recipes into the errors of
+// the domain: a taken title, an unknown photo, a photo another recipe has.
+func writeError(err error) error {
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) {
+		return fmt.Errorf("write recipe: %w", err)
+	}
+	switch {
+	case pgErr.Code == foreignKeyViolation && pgErr.ConstraintName == "recipes_photo_id_fkey":
+		// The photo was purged, or never existed: the form must send it again.
+		return &recipe.ValidationError{Message: recipe.MsgPhotoNotFound}
+	case pgErr.Code == uniqueViolation && pgErr.ConstraintName == "recipes_photo_id_key":
+		return &recipe.ValidationError{Message: "Cette photo est déjà celle d'une autre recette."}
+	case pgErr.Code == uniqueViolation:
 		return recipe.ErrTitleTaken
 	}
 	return fmt.Errorf("write recipe: %w", err)

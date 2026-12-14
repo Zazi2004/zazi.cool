@@ -313,6 +313,12 @@ Les tests Go sont placés à côté du code testé (`*_test.go`), selon la conve
 ## 10. Instructions pour Claude
 
 - **Lire le `CLAUDE.md` de l'application concernée** avant toute modification dans `apps/<nom>/`.
+- **Explorer le code avec le connecteur CodeGraph** (`codegraph_explore`) **avant** grep, find
+  ou la lecture de fichiers : une requête (question en langage naturel ou noms de symboles /
+  fichiers) renvoie le source des symboles concernés, leurs appelants et l'impact d'une
+  modification. Ne revenir à grep/Read que pour ce que CodeGraph n'indexe pas (configs,
+  manifests, docs) ou pour vérifier un détail précis. Sans connecteur disponible, utiliser
+  la commande `codegraph explore "<requête>"`.
 - Respecter les conventions de ce fichier ; si une convention semble inadaptée,
   **le signaler et proposer** plutôt que de la contourner silencieusement.
 - **Demander avant** : d'ajouter une dépendance significative, de changer de stack,

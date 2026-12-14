@@ -1,0 +1,98 @@
+/* Black and white in both themes, like the Photos editor of iOS (DESIGN §5 bis): the
+   only fixed colors outside tokens.css with the app icon. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  border: 0;
+  background: #000;
+  color: #fff;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: fade-in var(--duration-base) var(--easing);
+}
+
+.dialog::backdrop {
+  background: #000;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* No fade at all when motion is reduced (the token already makes it 0 ms). */
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Over the library's sheet, whatever the order of the style sheets. */
+.stage .container {
+  background: #000;
+}
+
+.stage .frame {
+  border: var(--border-width) solid #fff;
+  color: var(--color-scrim);
+  box-shadow: 0 0 0 9999em var(--color-scrim);
+}
+
+/* The focus ring of the app is the text color, invisible on black in the light theme. */
+.dialog :focus-visible {
+  outline: var(--border-width-focus) solid #fff;
+  outline-offset: 2px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit-target);
+  padding: var(--space-2) var(--space-4);
+}
+
+.zoomLabel {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: var(--hit-target);
+  accent-color: #fff;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+}
+
+/* Computer: the buttons keep a phone's width at the centre. */
+@media (min-width: 1000px) {
+  .bar,
+  .controls {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}

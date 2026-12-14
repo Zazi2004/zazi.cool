@@ -28,6 +28,9 @@ const (
 // ErrTitleTaken: another recipe has the same title up to case, accents and spaces.
 var ErrTitleTaken = errors.New("title taken")
 
+// MsgPhotoNotFound is the validation message of a photoId that names no stored photo.
+const MsgPhotoNotFound = "Cette photo n'existe pas."
+
 // Macros are the optional nutrition values of one serving; nil = not given.
 type Macros struct {
 	Kcal    *float64
@@ -99,9 +102,9 @@ func (in Input) Validate() (Input, error) {
 	if in.Servings < MinServings || in.Servings > MaxServings {
 		return Input{}, invalid("Le nombre de portions va de %d à %d.", MinServings, MaxServings)
 	}
-	if in.PhotoID != nil {
-		// Photos come with T9: until then no photo id can exist.
-		return Input{}, invalid("Cette photo n'existe pas.")
+	if in.PhotoID != nil && *in.PhotoID < 1 {
+		// Ids start at 1. Whether the photo exists is checked by the store (foreign key).
+		return Input{}, invalid(MsgPhotoNotFound)
 	}
 
 	var err error

@@ -1,0 +1,44 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-hairline);
+  font-size: var(--font-size-md);
+  line-height: 1.35;
+}
+
+.quantity {
+  flex: none;
+  width: 104px;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: var(--color-text-muted);
+}
+
+.pantryTitle {
+  margin-top: 6px;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+}
+
+@media (min-width: 1000px) {
+  .quantity {
+    width: 120px;
+  }
+}

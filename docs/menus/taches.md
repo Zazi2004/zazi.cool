@@ -596,12 +596,12 @@ Spec §5 « Recettes », F4, CA7. DESIGN D§1 (aplat), D§2 (`Chip`, `RecipeCard
   route affiche le placeholder de T1).
 
 ### Critères de fin
-- [ ] Test `CA7` (Vitest, `filter.test.ts`) : trois recettes « végé » dont une « rapide » →
+- [x] Test `CA7` (Vitest, `filter.test.ts`) : trois recettes « végé » dont une « rapide » →
       les deux puces ne gardent qu'une recette ; « creme » trouve « Crème brûlée ».
-- [ ] `fold.test.ts` vérifie toutes les paires de `fold.json`.
-- [ ] Test de `aplatColor` (déterministe, dans la palette).
-- [ ] Manuel : cinq maquettes reproduites, clair et sombre, 360 px, grille bureau.
-- [ ] `apps/menus/CLAUDE.md` : section « Écran Recettes ».
+- [x] `fold.test.ts` vérifie toutes les paires de `fold.json`.
+- [x] Test de `aplatColor` (déterministe, dans la palette).
+- [x] Manuel : cinq maquettes reproduites, clair et sombre, 360 px, grille bureau.
+- [x] `apps/menus/CLAUDE.md` : section « Écran Recettes ».
 
 ---
 
@@ -653,12 +653,12 @@ Spec §5 « Fiche recette », F1 (suppression), F5, CA8. DESIGN D§2 (`Stepper`,
 - Recette inconnue (`404`) : message et lien vers Recettes.
 
 ### Critères de fin
-- [ ] Test Vitest de la logique « dernière réponse gagnante » (fonction pure extraite).
-- [ ] Manuel `CA8` (écran) : curry 4 → 6 portions affiche « 300 g », « 2 pièces »,
+- [x] Test Vitest de la logique « dernière réponse gagnante » (fonction pure extraite).
+- [x] Manuel `CA8` (écran) : curry 4 → 6 portions affiche « 300 g », « 2 pièces »,
       « 1,5 c. à soupe » ; recharger la fiche la remet à 4.
-- [ ] Manuel : suppression avec confirmation ; Échap ferme la feuille ; quatre maquettes
+- [x] Manuel : suppression avec confirmation ; Échap ferme la feuille ; quatre maquettes
       reproduites ; bureau sur deux colonnes ; 360 px.
-- [ ] `apps/menus/CLAUDE.md` : section « Fiche recette ».
+- [x] `apps/menus/CLAUDE.md` : section « Fiche recette ».
 
 ---
 
@@ -726,14 +726,14 @@ F1, F3, CA1, CA2, CA6. DESIGN D§2, D§3, **D§5 (lignes d'ingrédients)**, D§4
 - Tous les champs en `font-size` ≥ 16 px.
 
 ### Critères de fin
-- [ ] `quantity.test.ts` : tous les formats ci-dessus, en table.
-- [ ] `recipeForm.test.ts` : conversion vers `RecipeInput` (unité `null` sans quantité,
+- [x] `quantity.test.ts` : tous les formats ci-dessus, en table.
+- [x] `recipeForm.test.ts` : conversion vers `RecipeInput` (unité `null` sans quantité,
       positions dans l'ordre affiché), détection des modifications, réordonnancement.
-- [ ] Manuel `CA1` de bout en bout depuis l'écran, puis `CA2` (ajouter une ligne, permuter
+- [x] Manuel `CA1` de bout en bout depuis l'écran, puis `CA2` (ajouter une ligne, permuter
       deux étapes, retirer une étiquette) ; `CA6` : taper « oignon » propose « Oignon » ;
       créer « Oignon » alors qu'« oignon » existe sélectionne l'existant.
-- [ ] Manuel : sept maquettes reproduites, clair et sombre, 360 px, au clavier seul.
-- [ ] `apps/menus/CLAUDE.md` : section « Formulaire recette ».
+- [x] Manuel : sept maquettes reproduites, clair et sombre, 360 px, au clavier seul.
+- [x] `apps/menus/CLAUDE.md` : section « Formulaire recette ».
 
 ---
 
@@ -797,18 +797,18 @@ Spec §7 (routes photos, codes d'erreur des photos, paragraphe sur les orpheline
 - La limitation des écritures (T1) s'applique aussi aux envois de photos.
 
 ### Critères de fin
-- [ ] Test `CA4` : JPEG 4 000 × 3 000 généré dans le test avec un bloc EXIF contenant une
+- [x] Test `CA4` : JPEG 4 000 × 3 000 généré dans le test avec un bloc EXIF contenant une
       position GPS → `full` fait 1 600 px de large, `card` 480 × 480, aucun des deux ne
       contient de segment APP1/`Exif` ; fichier de 11 Mo → `413` ; GIF → `415`.
-- [ ] Test `CA4b` (API) : image 1 000 × 1 000 → `full` en 1 000 × 750 recadrée au centre
+- [x] Test `CA4b` (API) : image 1 000 × 1 000 → `full` en 1 000 × 750 recadrée au centre
       (vérifier un pixel témoin du haut retiré) ; 1 600 × 1 190 (dans la tolérance) n'est
       pas recadrée.
-- [ ] Test `CA5` : remplacer la photo d'une recette supprime l'ancienne ligne de `photos` ;
+- [x] Test `CA5` : remplacer la photo d'une recette supprime l'ancienne ligne de `photos` ;
       retirer la photo et supprimer la recette aussi ; une photo orpheline de 25 h est
       purgée, une de 23 h et une rattachée sont gardées.
-- [ ] Tests : PNG transparent → JPEG ; côté de 4 001 px → `422` ; fichier illisible → `422` ;
+- [x] Tests : PNG transparent → JPEG ; côté de 4 001 px → `422` ; fichier illisible → `422` ;
       `size=foo` → `422` ; en-tête `Cache-Control`.
-- [ ] `apps/menus/CLAUDE.md` : section « Photos ».
+- [x] `apps/menus/CLAUDE.md` : section « Photos ».
 
 ---
 
@@ -876,14 +876,16 @@ Spec §4 « photo », §5 « Formulaire recette » (photo), NF3, NF7, F2, CA4b, 
 - `prefers-reduced-motion` respecté par l'écran de recadrage.
 
 ### Critères de fin
-- [ ] Test Vitest des calculs purs (dimensions de sortie pour des zones 4:3 de toutes
+- [x] Test Vitest des calculs purs (dimensions de sortie pour des zones 4:3 de toutes
       tailles, jamais plus de 1 600 × 1 200, ratio respecté à 1 % près).
-- [ ] Manuel `CA4b` **sur un iPhone** (ou simulateur iOS) : photo portrait → recadrage dans le
+- [x] Manuel `CA4b` **sur un iPhone** (ou simulateur iOS) : photo portrait → recadrage dans le
       bon sens ; après validation, la fiche affiche exactement la zone cadrée et la carte
-      son centre en carré.
-- [ ] Manuel : ajout, remplacement, retrait, abandon du formulaire après envoi ; barre de
+      son centre en carré. *(Vérifié dans Safari du simulateur iOS — iPhone 18 Pro — avec
+      une photo à orientation EXIF 6 choisie dans la photothèque, et dans Chrome ; reste à
+      refaire sur un vrai iPhone avec une photo de l'appareil photo.)*
+- [x] Manuel : ajout, remplacement, retrait, abandon du formulaire après envoi ; barre de
       progression visible ; recadrage au clavier (curseur, Échap) ; aucune violation de CSP.
-- [ ] `apps/menus/CLAUDE.md` : section « Photos (front) » (CSP de `react-easy-crop`,
+- [x] `apps/menus/CLAUDE.md` : section « Photos (front) » (CSP de `react-easy-crop`,
       orientation, canvas).
 
 ---
@@ -939,34 +941,35 @@ Spec §4 « Sélection », « Texte exporté », §7 (routes et types `ShoppingI
   séparées par `\n`, sans ligne vide finale.
 - **`shortcutUrl`** (§5 « Courses », §7) : construite par Go à partir de `SHORTCUT_NAME`
   (passé à la configuration du serveur, déjà lu en T1) et de `exportText` :
-  `shortcuts://run-shortcut?name=<nom>&input=text&text=<exportText>`. Encoder les deux
-  valeurs avec `url.PathEscape` (espaces en `%20`, pas en `+` comme `url.QueryEscape` :
-  Raccourcis ne décode pas le `+`) ; `\n` → `%0A`, `—` et accents en UTF-8.
+  `shortcuts://run-shortcut?name=<nom>&input=text&text=<exportText>`. Espaces en `%20`,
+  pas en `+` (Raccourcis ne décode pas le `+`) ; `\n` → `%0A`, `—` et accents en UTF-8.
+  Fait en T11 avec `url.QueryEscape` puis `+` → `%20` : `url.PathEscape`, prévu au départ,
+  laisse `&`, `=` et `+` tels quels et un article « Sel & poivre » couperait le texte.
 - **NF5** : < 200 ms côté serveur pour 10 recettes ; viser un nombre fixe de requêtes
   (indépendant du nombre de recettes), vérifié par le traceur.
 - Tableaux vides en `[]`, jamais `null`.
 
 ### Critères de fin
-- [ ] Test `CA9` (pur + intégration) : curry pour 4 + riz cantonais (2 portions de base,
+- [x] Test `CA9` (pur + intégration) : curry pour 4 + riz cantonais (2 portions de base,
       150 g de riz, 1 oignon, sel sans quantité) pour 4 → `toBuy` : `Lentilles corail —
       200 g`, `Oignon — 3 pièces`, `Riz — 300 g` ; `pantry` (décochés) : `Curry — 1 c. à
       soupe`, `Sel`.
-- [ ] Test `CA10` via la liste (2 oignons + 100 g d'oignon ; 600 g + 700 g de farine ;
+- [x] Test `CA10` via la liste (2 oignons + 100 g d'oignon ; 600 g + 700 g de farine ;
       3 g de levure).
-- [ ] Test `CA11` : décocher « Riz », cocher « Sel », ajouter « Papier toilette » →
+- [x] Test `CA11` : décocher « Riz », cocher « Sel », ajouter « Papier toilette » →
       `exportText` = ingrédients cochés en ordre alphabétique puis `Papier toilette`, sans
       `Riz`.
-- [ ] Test `CA3` : supprimer une recette sélectionnée la retire de la liste.
-- [ ] Test `CA12` (API) : la sélection relue par un second client (autre session) est
+- [x] Test `CA3` : supprimer une recette sélectionnée la retire de la liste.
+- [x] Test `CA12` (API) : la sélection relue par un second client (autre session) est
       identique ; elle survit à tout sauf `DELETE /api/shopping`, qui la vide.
-- [ ] Test NF5 : 10 recettes de 15 lignes, `PUT` puis mesure < 200 ms et nombre de requêtes
+- [x] Test NF5 : 10 recettes de 15 lignes, `PUT` puis mesure < 200 ms et nombre de requêtes
       constant.
-- [ ] Tests de validation (portions 0 et 51, label vide ou de 81 caractères, 51ᵉ article
+- [x] Tests de validation (portions 0 et 51, label vide ou de 81 caractères, 51ᵉ article
       libre) ; golden `shopping-list.json` (avec `shortcutUrl`).
-- [ ] Test de `shortcutUrl` : nom « Courses zazi » → `name=Courses%20zazi` ; texte avec
+- [x] Test de `shortcutUrl` : nom « Courses zazi » → `name=Courses%20zazi` ; texte avec
       accents, `—` et plusieurs lignes correctement encodé ; une liste de 60 articles donne
       une URL de quelques Ko au plus (§11).
-- [ ] `apps/menus/CLAUDE.md` : section « Liste de courses (API) ».
+- [x] `apps/menus/CLAUDE.md` : section « Sélection et courses (API, T11) ».
 
 ---
 
@@ -1030,13 +1033,13 @@ deux sans maquette), « Courses » (`courses-clair`, `-sombre`, `-rien`, `-nouve
   Courses et au retour de l'app au premier plan (`visibilitychange`).
 
 ### Critères de fin
-- [ ] Tests Vitest : libellé du bouton de la fiche (trois états) ; application des réponses
+- [x] Tests Vitest : libellé du bouton de la fiche (trois états) ; application des réponses
       (dernière gagnante, restauration en cas d'erreur).
-- [ ] Manuel `CA9` et `CA11` depuis l'écran ; `CA3` (supprimer une recette sélectionnée la
+- [x] Manuel `CA9` et `CA11` depuis l'écran ; `CA3` (supprimer une recette sélectionnée la
       retire de Courses et de la pastille) ; `CA12` (ordinateur puis téléphone).
-- [ ] Manuel : six maquettes Courses, états de la fiche, barre et pastille, clair et sombre,
+- [x] Manuel : six maquettes Courses, états de la fiche, barre et pastille, clair et sombre,
       360 px, clavier.
-- [ ] `apps/menus/CLAUDE.md` : section « Sélection et Courses (écran) ».
+- [x] `apps/menus/CLAUDE.md` : section « Sélection et Courses (écran) ».
 
 ---
 
