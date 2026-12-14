@@ -127,3 +127,6 @@ jobs:
             exit 1
           fi
           gh pr merge "$PR" --auto --squash
+          # main may have moved since this run started (another app's bump merged): no later
+          # push would update this PR, so do it now.
+          .github/scripts/update-behind-prs.sh "chore/infra-deploy-$APP"

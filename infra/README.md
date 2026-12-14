@@ -370,9 +370,14 @@ faire une fois par Noah :
    **Allow GitHub Actions to create and approve pull requests**.
 2. Les pushs faits avec le `GITHUB_TOKEN` ne déclenchent pas de workflows : la PR de bump
    n'aurait alors aucun check, et `ci / required` resterait en attente. Créer un PAT
-   fin (ou une GitHub App) avec `contents` et `pull requests` en écriture sur ce dépôt, et
+   fin (ou une GitHub App) avec `contents` et `pull requests` en écriture et `issues` en
+   lecture (le bump consulte les issues `deploy-blocked`) sur ce dépôt, et
    l'enregistrer comme secret de dépôt **`BUMP_TOKEN`**. Sans ce secret, le workflow
    retombe sur `GITHUB_TOKEN` (PR créée, mais sans checks).
+
+Un PAT expire : quand il n'est plus valide, le job `bump` échoue au checkout avec
+`could not read Username` et plus rien n'est déployé. Le régénérer, puis
+`gh secret set BUMP_TOKEN` et relancer les jobs en échec.
 
 ### Auto-merge (étape 4)
 
@@ -389,6 +394,13 @@ sans quoi le job échoue et désactive l'auto-merge :
 - le diff se limite à la ligne `newTag` (une ligne retirée, une ajoutée, un SHA à 7 caractères).
 
 Le merge déclenche `deploy-verify` (donc Flux puis `verify`) sans autre action humaine.
+
+Le ruleset exige une branche à jour avec `main`, et l'auto-merge ne la met pas à jour. Le
+script `.github/scripts/update-behind-prs.sh` (testé par `ci / scripts`) met donc à jour les
+PR de bump et de rollback en retard qui ont l'auto-merge activé, sauf les bumps d'une app
+bloquée (`deploy-blocked:<app>`). Il est lancé par `.github/workflows/update-bumps.yml` à
+chaque push sur `main`, et par `bump.yml` pour la PR qu'il vient d'ouvrir. Sans
+`BUMP_TOKEN`, il ne fait rien.
 
 Réglages à faire par Noah, en plus des deux ci-dessus :
 
