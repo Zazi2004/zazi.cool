@@ -9,6 +9,7 @@ import type {
   RecipeInput,
   RecipeSummary,
   Session,
+  ShoppingList,
 } from "./types";
 
 export class ApiError extends Error {
@@ -135,4 +136,45 @@ export function createRecipe(input: RecipeInput): Promise<Recipe> {
 /** Full replacement; same errors as createRecipe, and 404 `not_found`. */
 export function updateRecipe(id: number, input: RecipeInput): Promise<Recipe> {
   return request("PUT", `/api/recipes/${id}`, input);
+}
+
+/** The selection and its shopping list (spec §4); every write answers the whole list. */
+export function getShopping(): Promise<ShoppingList> {
+  return request("GET", "/api/shopping");
+}
+
+/**
+ * Adds a recipe to the selection or changes its servings; without `servings`, the
+ * recipe's own. 404 `not_found` when the recipe does not exist.
+ */
+export function selectRecipe(recipeId: number, servings?: number): Promise<ShoppingList> {
+  return request(
+    "PUT",
+    `/api/shopping/recipes/${recipeId}`,
+    servings === undefined ? {} : { servings },
+  );
+}
+
+/** 404 `not_found` when the recipe is not in the selection. */
+export function unselectRecipe(recipeId: number): Promise<ShoppingList> {
+  return request("DELETE", `/api/shopping/recipes/${recipeId}`);
+}
+
+/** 404 `not_found` when no selected recipe uses the ingredient. */
+export function setItemChecked(ingredientId: number, checked: boolean): Promise<ShoppingList> {
+  return request("PUT", `/api/shopping/items/${ingredientId}`, { checked });
+}
+
+/** 422 `invalid_extra` (empty, too long, too many), with a message for the user. */
+export function addExtra(label: string): Promise<ShoppingList> {
+  return request("POST", "/api/shopping/extras", { label });
+}
+
+export function deleteExtra(id: number): Promise<ShoppingList> {
+  return request("DELETE", `/api/shopping/extras/${id}`);
+}
+
+/** « Nouvelle liste »: empties recipes, choices and extras. */
+export function clearShopping(): Promise<ShoppingList> {
+  return request("DELETE", "/api/shopping");
 }
