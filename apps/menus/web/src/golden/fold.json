@@ -1,0 +1,86 @@
+[
+  {
+    "input": "Crème brûlée",
+    "key": "creme brulee"
+  },
+  {
+    "input": "Œufs",
+    "key": "oeufs"
+  },
+  {
+    "input": "Oignon",
+    "key": "oignon"
+  },
+  {
+    "input": "Lentilles   corail",
+    "key": "lentilles corail"
+  },
+  {
+    "input": "  Riz  ",
+    "key": "riz"
+  },
+  {
+    "input": "ÉCHALOTE",
+    "key": "echalote"
+  },
+  {
+    "input": "À la française",
+    "key": "a la francaise"
+  },
+  {
+    "input": "Cœur d'artichaut",
+    "key": "coeur d'artichaut"
+  },
+  {
+    "input": "Ex æquo",
+    "key": "ex aequo"
+  },
+  {
+    "input": "Pâte brisée",
+    "key": "pate brisee"
+  },
+  {
+    "input": "Maïs",
+    "key": "mais"
+  },
+  {
+    "input": "Noël",
+    "key": "noel"
+  },
+  {
+    "input": "Gâteau à l'ananas",
+    "key": "gateau a l'ananas"
+  },
+  {
+    "input": "Crème fraîche",
+    "key": "creme fraiche"
+  },
+  {
+    "input": "Côte de bœuf",
+    "key": "cote de boeuf"
+  },
+  {
+    "input": "Piña colada",
+    "key": "piña colada"
+  },
+  {
+    "input": "Ùn Ûn Ün Ÿ Ç Ê Ë Î Ï Ô Ö Â Ä È Æ",
+    "key": "un un un y c e e i i o o a a e ae"
+  },
+  {
+    "input": "curry\tde\nlentilles",
+    "key": "curry de lentilles"
+  },
+  {
+    "input": "pois chiches",
+    "key": "pois chiches"
+  },
+  {
+    "input": "   ",
+    "key": ""
+  },
+  {
+    "input": "",
+    "key": ""
+  }
+]

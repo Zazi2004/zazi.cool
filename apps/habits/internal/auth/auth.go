@@ -1,6 +1,7 @@
 // Package auth protects the app with a single password (its bcrypt hash only) and
-// server-side sessions. Adapted from apps/home/internal/auth: a security fix here
-// must be reported there, and the other way round.
+// server-side sessions. Adapted from apps/home/internal/auth and copied to
+// apps/menus/internal/auth: a security fix here must be reported there, and the
+// other way round.
 package auth
 
 import (

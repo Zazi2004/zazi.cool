@@ -1,0 +1,60 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 48px;
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.field:focus-within {
+  outline: var(--border-width-focus) solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  /* 17 px: at least 16 px, or iOS zooms on focus. */
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+}
+
+/* The whole field shows the focus (focus-within above), not the bare input. */
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-disabled-text);
+}
+
+/* The clear button replaces the one WebKit draws in search fields. */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+}

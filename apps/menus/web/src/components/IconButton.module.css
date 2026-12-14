@@ -1,0 +1,39 @@
+.iconButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  padding: 0;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.outline {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.solid {
+  border-color: var(--color-border);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.onImage {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.plain {
+  border-color: transparent;
+}
+
+.iconButton:disabled {
+  border-color: var(--color-disabled-border);
+  background: transparent;
+  color: var(--color-disabled-text);
+}

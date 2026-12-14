@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: menus
+  namespace: menus
+spec:
+  selector:
+    app: menus
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

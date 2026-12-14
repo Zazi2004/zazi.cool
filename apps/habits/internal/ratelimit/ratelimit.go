@@ -1,7 +1,8 @@
 // Package ratelimit limits how many requests a client may send over a sliding window.
 // State is kept in memory, which is enough for a single replica.
 //
-// Copied from apps/home/internal/ratelimit: a fix here must be reported there.
+// Copied from apps/home/internal/ratelimit, and to apps/menus/internal/ratelimit: a
+// fix here must be reported there.
 package ratelimit
 
 import (
