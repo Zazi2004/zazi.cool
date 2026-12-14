@@ -1085,12 +1085,12 @@ Spec §5 « Courses » (actions), « Raccourci Apple », §7 (`shortcutUrl`), §
   texte de la `Sheet` et celui du README alignés (le dire dans `apps/menus/CLAUDE.md`).
 
 ### Critères de fin
-- [ ] Test Vitest : extraction du nom du Raccourci depuis `shortcutUrl` (nom avec espaces
+- [x] Test Vitest : extraction du nom du Raccourci depuis `shortcutUrl` (nom avec espaces
       et accents).
-- [ ] Manuel : la `Sheet` s'ouvre, se ferme par Échap, et reprend les étapes du README.
+- [x] Manuel : la `Sheet` s'ouvre, se ferme par Échap, et reprend les étapes du README.
 - [ ] Manuel `CA13` sur iPhone avec le Raccourci installé selon le README : un rappel par
       article coché ; « Copier » puis coller dans Rappels donne le même résultat.
-- [ ] `apps/menus/CLAUDE.md` : section « Export ».
+- [x] `apps/menus/CLAUDE.md` : section « Export ».
 
 ---
 

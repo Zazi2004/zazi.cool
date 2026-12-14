@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T12 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T13 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -581,8 +581,8 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   fraîche).
 - **Rien de coché** = `exportText` vide (`canSend`) : texte construit par Go, les articles
   libres comptent. « Envoyer vers Rappels » et « Copier la liste » sont alors `disabled`
-  avec « Coche au moins un article pour envoyer la liste. ». Ces deux boutons et
-  « Configurer le Raccourci » n'ont **pas d'action avant T13**.
+  avec « Coche au moins un article pour envoyer la liste. ». Leurs actions : section
+  « Export (T13) ».
 - **Carte** (`RecipeCard`, props `selected`, `onToggle`) : bouton +/✓ en haut à droite,
   `z-index` au-dessus du lien qui couvre la carte, `aria-pressed`, libellés « Ajouter
   « … » à la liste de courses » / « Retirer « … » de la liste de courses ». L'ajout envoie
@@ -624,3 +624,41 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
 - **Piège du dev local** : les cookies ne sont pas séparés par port. Deux apps sur
   `localhost` (ports différents) se partagent le cookie `session` dans un même navigateur ;
   ouvrir la seconde par `127.0.0.1` (avec `BASE_URL` assorti) évite de perdre la session.
+
+## Export (T13)
+
+- **« Envoyer vers Rappels »** (`ShoppingScreen`) : `window.location.href =
+  list.shortcutUrl`, l'URL de Go telle quelle (NF2) ; pas `window.open`, refusé par une app
+  ajoutée à l'écran d'accueil sur iOS. La sélection n'est pas touchée (CA12).
+- **« Copier la liste »** : `navigator.clipboard.writeText(list.exportText)` appelé dans le
+  toucher même (Safari n'ouvre le presse-papiers que pendant un geste) ; succès → `Toast`
+  « Liste copiée » ; échec (refus, contexte non sécurisé : `clipboard` absent hors HTTPS et
+  `localhost` / `127.0.0.1`) → `ErrorBanner` dans la barre d'actions, sans repli
+  `execCommand`.
+- **Pas d'envoi d'un texte périmé** : pendant une écriture, la liste affichée vient du
+  correctif optimiste mais `exportText` et `shortcutUrl` de la réponse précédente. Le
+  magasin expose `pending` (`lib/selection.ts`, vrai tant qu'une écriture est en cours) et
+  les deux boutons sont `disabled` jusqu'à la réponse de Go.
+- **`Toast`** (`components/Toast.tsx`) : région `role="status"` toujours présente (un lecteur
+  d'écran n'annonce que le texte ajouté à une région qui existe déjà), message
+  `{id, text}` (un nouvel `id` relance le minuteur), effacé après `toastDuration` = 2,5 s ;
+  fond `--color-text`, texte `--color-bg` (s'inverse en sombre). Posé au-dessus de la barre
+  d'actions (`position: absolute` dans `.actions`, fixe sur téléphone, `sticky` sur
+  ordinateur).
+- **`ShortcutSheet`** (lien « Configurer le Raccourci ») : `Sheet` « Configurer le
+  Raccourci » (× « Fermer », Échap), introduction, six étapes numérotées, repli par
+  « Copier ». Le nom affiché vient de `shortcutName(shortcutUrl)` (`lib/shortcut.ts`,
+  paramètre `name` lu par `URL` / `URLSearchParams` ; repli « Courses zazi »), donc toujours
+  celui de `SHORTCUT_NAME`. **Texte à garder aligné** : `shortcutSteps` / `shortcutFallback`
+  (`lib/shortcut.ts`) et la section « Raccourci Apple » du `README.md` disent la même chose ;
+  modifier les deux ensemble. `frenchSpaces` met des espaces insécables dans « » et avant
+  « : » et « ; » (sinon un « » » ou un « : » commence une ligne à 360 px).
+- **Tests** : `lib/shortcut.test.ts` (nom lu dans l'URL du golden, avec espaces et accents,
+  avec `&` et `+`, absent, vide, URL invalide ; étapes avec le nom ; espaces insécables),
+  `pending` dans `lib/selection.test.ts`. Vérifié à la main (390, 360 et 1 280 px, clair et
+  sombre) : copie du texte exact de Go (presse-papiers remplacé par un faux dans le panneau
+  du navigateur, qui refuse l'accès réel : le message d'erreur s'affiche alors), « Liste
+  copiée » puis disparition après 2,5 s, boutons désactivés pendant une écriture puis
+  réactivés, feuille ouverte puis fermée par Échap avec le focus rendu au lien, aucune
+  violation CSP. **Pas vérifié** : `CA13` sur iPhone (le Raccourci, l'ouverture de
+  `shortcuts://`, le collage dans Rappels) : à faire avec le Raccourci créé selon le README.
