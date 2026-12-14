@@ -266,3 +266,49 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   (`fakeRecipes`, qui sert aussi aux goldens `recipe.json` et `recipe-list.json`).
 - Types TS du §7 ajoutés à `web/src/types.ts` (`Unit`, `Macros`, `RecipeSummary`,
   `RecipeLine`, `Recipe`, `RecipeInput`).
+
+## Sélection et courses (API, T11)
+
+- **Schéma** (`migrations/004_selection.sql`) : `selection_recipes` (`recipe_id` pk, cascade
+  → CA3 ; `servings` 1–50 ; `added_at` donne l'ordre des recettes), `selection_choices`
+  (`ingredient_id` pk, cascade ; seulement les choix qui diffèrent du défaut),
+  `selection_extras` (`label` 1–80 caractères, ordre de saisie = `id`). Une seule sélection :
+  pas de colonne `selection_id`. Le numéro `003` est à T9 : l'exécuteur applique chaque
+  fichier non encore vu, un trou ou un ordre d'arrivée différent ne gêne pas.
+- **Domaine** (`internal/recipe/shopping.go`, pur) : `Selection` (recettes, lignes de
+  toutes les recettes, choix, articles libres) → `BuildShoppingList` : regroupe les lignes
+  par ingrédient, `Aggregate` (T3), `Checked` = `DefaultChecked(pantry)` (coché sauf placard)
+  sauf choix enregistré, tri par `Key` puis id, `toBuy` / `pantry`, `ExportText` (articles
+  cochés des deux sections fusionnés et triés, puis articles libres ; `Nom — display` ou
+  `Nom` ; `\n` sans ligne finale). Notes non reprises. `ExtraLabel` : espaces autour
+  retirés, 1 à 80 caractères. `ShortcutURL(nom, texte)` : `url.QueryEscape` puis `+` →
+  `%20` (et non `url.PathEscape`, qui laisse `&`, `=` et `+` : un article « Sel & poivre »
+  couperait le texte) ; une liste de 60 articles fait environ 3,6 Ko.
+- **Store** (`internal/store/shopping.go`) : `Selection` en **quatre requêtes fixes**
+  (recettes, lignes jointes aux recettes et ingrédients, choix, articles libres), quel que
+  soit le nombre de recettes. `SelectRecipe` : un `INSERT … SELECT … ON CONFLICT DO UPDATE`
+  (`servings` nil → portions de la recette ; recette inconnue → `ErrNotFound` ; la place
+  dans la liste est gardée). `SetChoice` (transaction) : `ErrNotFound` si aucune recette
+  sélectionnée n'utilise l'ingrédient, sinon enregistre le choix s'il diffère du défaut,
+  supprime la ligne s'il y revient. `AddExtra` compte et insère en une requête (au-delà de
+  50 : `ErrTooManyExtras`, une `ValidationError`). `ClearSelection` vide les trois tables en
+  une transaction. Un choix sur un ingrédient qui quitte la liste reste en base (invisible,
+  ignoré par `BuildShoppingList`) jusqu'à « Nouvelle liste ».
+- **API** (`internal/server/shopping.go`) : toutes les routes répondent `200 ShoppingList`,
+  recalculée après l'écriture. `GET /api/shopping` ; `PUT /recipes/{id}` `{servings?}`
+  (corps vide, `{}` ou `null` → portions de la recette ; hors 1–50 → `422
+  invalid_servings` ; non entier → `400`) ; `DELETE /recipes/{id}` ; `PUT /items/{id}`
+  `{checked}` (absent → `422 invalid_choice`) ; `POST /extras` `{label}` (`422
+  invalid_extra` : libellé vide, > 80, 51ᵉ article) ; `DELETE /extras/{id}` ; `DELETE
+  /api/shopping` (« Nouvelle liste »). Recette, article ou ingrédient absent de la liste →
+  `404 not_found` (pas d'idempotence : le front recharge la liste). `shortcutUrl` part de
+  `Config.ShortcutName` (`SHORTCUT_NAME`).
+- **Tests** : purs (`CA9`, `CA10` via la liste, `CA11`, ordre, URL et sa longueur) ; store
+  en intégration (`CA9`, `CA3`, choix, 50 articles, vidage) ; serveur contre le vrai store
+  (`CA3`, `CA9`, `CA11`, validation) ; `CA12` avec le vrai `auth.Manager` (deux connexions,
+  deux handlers sur la même base, déconnexion de l'un, puis `DELETE`) ; `NF5` : 10 recettes
+  de 15 lignes, compteur de requêtes pgx (`queryCounter`, comme `habits`) : **5 requêtes**
+  par écriture (1 + 4 lectures) avec 1 ou 10 recettes, quelques ms. Faux store
+  `fakeShopping` (dans `fakeStore`) pour le golden `shopping-list.json` (sélection CA9 avec
+  les choix de CA11).
+- Types TS du §7 ajoutés à `web/src/types.ts` (`ShoppingItem`, `ShoppingList`).
