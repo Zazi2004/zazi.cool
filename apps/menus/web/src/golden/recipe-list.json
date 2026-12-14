@@ -1,0 +1,19 @@
+[
+  {
+    "id": 1,
+    "title": "Curry de lentilles",
+    "servings": 4,
+    "tags": [
+      "rapide",
+      "végé"
+    ],
+    "photoId": null
+  },
+  {
+    "id": 2,
+    "title": "Gratin dauphinois",
+    "servings": 6,
+    "tags": [],
+    "photoId": null
+  }
+]

@@ -536,21 +536,21 @@ CA8, CA15.
   limite par route préparée en T1.
 
 ### Critères de fin
-- [ ] Test `CA1` (intégration serveur + store) : créer « Curry de lentilles » (4 portions,
+- [x] Test `CA1` (intégration serveur + store) : créer « Curry de lentilles » (4 portions,
       200 g de lentilles corail, 1 pièce d'oignon note « émincé », 1 c. à soupe de curry
       placard), le relire : identique, note comprise ; créer « curry de LENTILLES » → `409`.
-- [ ] Test `CA2` (API) : ajouter une ligne, permuter deux étapes, retirer une étiquette, relire ;
+- [x] Test `CA2` (API) : ajouter une ligne, permuter deux étapes, retirer une étiquette, relire ;
       l'étiquette retirée n'est plus utilisée → absente de la table `tags` et de
       `GET /api/recipes`.
-- [ ] Test `CA8` (API) : `GET /api/recipes/{id}?servings=6` → « 300 g », « 2 pièces »,
+- [x] Test `CA8` (API) : `GET /api/recipes/{id}?servings=6` → « 300 g », « 2 pièces »,
       « 1,5 c. à soupe » ; `servings` enregistré toujours 4 ; `?servings=0` et `51` → `422`.
-- [ ] Test NF4 : une recette de 40 étapes de 2 000 caractères (environ 80 Ko) est acceptée ;
+- [x] Test NF4 : une recette de 40 étapes de 2 000 caractères (environ 80 Ko) est acceptée ;
       un corps de 256 Ko + 1 octet → `413`.
-- [ ] Tests de validation en table (une ligne par règle ci-dessus, bornes supérieures et
+- [x] Tests de validation en table (une ligne par règle ci-dessus, bornes supérieures et
       nombre de décimales compris) ; `photoId` non nul →
       `422` (jusqu'à T9) ; recette inconnue → `404`.
-- [ ] `CA15` : goldens `recipe.json` et `recipe-list.json` générés et vérifiés côté TS.
-- [ ] `apps/menus/CLAUDE.md` : section « Recettes (API) ».
+- [x] `CA15` : goldens `recipe.json` et `recipe-list.json` générés et vérifiés côté TS.
+- [x] `apps/menus/CLAUDE.md` : section « Recettes (API) ».
 
 ---
 

@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1, T3 et T4 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T5 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -230,3 +230,39 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   le nom. Suppression sans confirmation : l'ingrédient n'est utilisé nulle part et se recrée
   depuis le formulaire. Sur ordinateur, la liste est limitée à 720 px. Le lien « Se
   déconnecter » reste en bas de l'écran.
+
+## Recettes (API, T5)
+
+- **Domaine** (`internal/recipe/recipe.go`) : `Summary`, `Line`, `Recipe`, `Macros` (champs
+  `*float64`, `nil` = non renseigné), `Input` / `LineInput` et `Input.Validate`, qui renvoie
+  l'entrée à enregistrer : titre et étiquettes aux espaces normalisés, notes et étapes sans
+  espaces autour, étiquettes dédoublonnées par clé (la première graphie gagne ; la limite de
+  10 se compte après). Bornes du §4 en constantes (`MaxTitle`… `MaxMacro`) ; décimales
+  vérifiées par `hasAtMostDecimals` (tolérance `1e-6`, 3 pour une quantité, 1 pour une
+  macro). `photoId` non nul → `422` jusqu'à T9. Erreurs : `*ValidationError`,
+  `ErrTitleTaken`, `ErrNotFound` (partagée avec les ingrédients).
+- **Store** (`internal/store/recipes.go`) : `ListRecipes` en une requête (étiquettes par
+  sous-requête `ARRAY(…)` triée par clé, `{}` si aucune) ; `GetRecipe` en deux (recette +
+  étiquettes, puis lignes jointes aux ingrédients par `position`). `CreateRecipe`,
+  `UpdateRecipe` et `DeleteRecipe` tiennent dans **une transaction** (`pgx.BeginFunc`) :
+  `PUT` met à jour `recipes`, supprime puis réinsère lignes (`position` = index) et liens
+  d'étiquettes, crée les étiquettes nouvelles par clé (`ON CONFLICT … DO UPDATE … RETURNING
+  id` : la graphie existante est gardée), puis supprime les étiquettes orphelines ; la
+  suppression d'une recette aussi. Un ingrédient inconnu (`23503`) devient une
+  `ValidationError` (« Ligne N : cet ingrédient n'existe pas. »), un titre pris (`23505`)
+  `ErrTitleTaken`. La création et la mise à jour relisent la recette dans la transaction.
+- **API** (`internal/server/recipes.go`) : `GET /api/recipes` → `RecipeSummary[]` (jamais
+  `null`, `tags` toujours un tableau) ; `GET /api/recipes/{id}?servings=N` → `Recipe`
+  (`N` entier 1–50 sinon `422 invalid_servings` ; `shownServings` = N ou `servings` ;
+  `quantity` reste la valeur enregistrée, `display` vient de `recipe.FormatLine`) ;
+  `POST` → `201 Recipe`, `PUT /{id}` → `Recipe` (remplacement complet), `DELETE /{id}` →
+  `204`. Erreurs : `422 invalid_recipe` (message de `Validate` affiché tel quel), `409
+  title_taken` (« Une recette porte déjà ce titre. Choisis-en un autre. »), `404
+  not_found`. Corps limité à **256 Kio** (`maxRecipeBody`) pour `POST` et `PUT`.
+- **Tests** : validation en table (`internal/recipe/recipe_test.go`) ; store en intégration
+  (titre pris sans casse ni accents, remplacement complet, étiquettes orphelines, rollback
+  sur ingrédient inconnu) ; serveur : `CA1`, `CA2`, `CA8` et la suppression **contre le vrai
+  store** (`dbHandler`, schéma jetable), validation, `404`, `401` et NF4 sur un faux
+  (`fakeRecipes`, qui sert aussi aux goldens `recipe.json` et `recipe-list.json`).
+- Types TS du §7 ajoutés à `web/src/types.ts` (`Unit`, `Macros`, `RecipeSummary`,
+  `RecipeLine`, `Recipe`, `RecipeInput`).
