@@ -1,12 +1,17 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { hasSession, logout } from "./api";
 import { Button } from "./components/Button";
 import { ErrorBanner } from "./components/ErrorBanner";
 import { TabBar } from "./components/TabBar";
-import { matchRoute, navigate, tabOf, usePath, type Route } from "./router";
+import { selection, useSelection } from "./lib/selection";
+import { followLink, matchRoute, navigate, tabOf, usePath, type Route } from "./router";
 import { IngredientsScreen } from "./screens/IngredientsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
-import { NotFoundScreen, PlaceholderScreen } from "./screens/PlaceholderScreen";
+import { RecipeFormScreen } from "./screens/RecipeFormScreen";
+import { RecipeScreen } from "./screens/RecipeScreen";
+import { RecipesScreen } from "./screens/RecipesScreen";
+import { ShoppingScreen } from "./screens/ShoppingScreen";
+import { NotFoundScreen } from "./screens/PlaceholderScreen";
 import icon from "./assets/menus-icon.svg";
 import styles from "./App.module.css";
 
@@ -20,6 +25,7 @@ type Auth = "loading" | "in" | "out" | "error";
 export function App() {
   const route = matchRoute(usePath());
   const [auth, setAuth] = useState<Auth>("loading");
+  const { list } = useSelection();
 
   useEffect(() => {
     let current = true;
@@ -37,6 +43,18 @@ export function App() {
     if (auth === "in" && route.name === "login") navigate("/", { replace: true });
   }, [auth, route.name]);
 
+  // The selection is shared between devices (CA12): load it once signed in, and again
+  // whenever the app comes back to the foreground.
+  useEffect(() => {
+    if (auth !== "in") return;
+    void selection.refresh();
+    function onVisible() {
+      if (document.visibilityState === "visible") void selection.refresh();
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [auth]);
+
   if (auth === "loading") return <main className={styles.center} aria-busy="true" />;
   if (auth === "error") {
     return (
@@ -52,6 +70,8 @@ export function App() {
     return route.name === "login" ? <LoginScreen onSuccess={() => setAuth("in")} /> : null;
   }
 
+  const inForm = route.name === "recipeNew" || route.name === "recipeEdit";
+
   async function signOut() {
     try {
       await logout();
@@ -61,24 +81,21 @@ export function App() {
     }
   }
 
-  function goHome(e: MouseEvent<HTMLAnchorElement>) {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    navigate("/");
-  }
-
   return (
     <>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <a href="/" className={styles.brand} onClick={goHome}>
+          <a href="/" className={styles.brand} onClick={(e) => followLink(e, "/")}>
             <img className={styles.brandIcon} src={icon} alt="" width={36} height={36} />
             Menus
           </a>
-          <TabBar current={tabOf(route)} />
+          {/* The form has its own bars on a phone: the TabBar would hide « Enregistrer ». */}
+          <div className={inForm ? styles.tabsOutOfForm : undefined}>
+            <TabBar current={tabOf(route)} selected={list?.recipes.length ?? 0} />
+          </div>
         </div>
       </header>
-      <main className={styles.main}>
+      <main className={[styles.main, inForm && styles.formMain].filter(Boolean).join(" ")}>
         <Screen route={route} onSignOut={signOut} />
       </main>
     </>
@@ -89,15 +106,16 @@ export function App() {
 function Screen({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
   switch (route.name) {
     case "recipes":
-      return <PlaceholderScreen title="Recettes" />;
+      return <RecipesScreen />;
     case "recipeNew":
-      return <PlaceholderScreen title="Nouvelle recette" />;
+      return <RecipeFormScreen key="new" />;
     case "recipe":
-      return <PlaceholderScreen title="Recette" />;
+      // The key resets the screen when going from one recipe to another.
+      return <RecipeScreen key={route.id} id={route.id} />;
     case "recipeEdit":
-      return <PlaceholderScreen title="Modifier la recette" />;
+      return <RecipeFormScreen key={`edit-${route.id}`} id={route.id} />;
     case "shopping":
-      return <PlaceholderScreen title="Courses" />;
+      return <ShoppingScreen />;
     case "ingredients":
       return <IngredientsScreen onSignOut={onSignOut} />;
     case "login":

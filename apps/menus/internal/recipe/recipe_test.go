@@ -33,7 +33,8 @@ func TestValidateRejects(t *testing.T) {
 		{"title of 121 characters", func(in *Input) { in.Title = strings.Repeat("é", 121) }},
 		{"0 servings", func(in *Input) { in.Servings = 0 }},
 		{"51 servings", func(in *Input) { in.Servings = 51 }},
-		{"photo before T9", func(in *Input) { in.PhotoID = ptr(int64(1)) }},
+		{"photo id 0", func(in *Input) { in.PhotoID = ptr(int64(0)) }},
+		{"negative photo id", func(in *Input) { in.PhotoID = ptr(int64(-3)) }},
 		{"61 lines", func(in *Input) {
 			in.Ingredients = slices.Repeat([]LineInput{{IngredientID: 1}}, 61)
 		}},
@@ -95,6 +96,8 @@ func TestValidateAccepts(t *testing.T) {
 		{"quantity of 100 000", func(in *Input) { in.Ingredients[0].Quantity = ptr(100000.0) }},
 		{"decimal that is not exact in binary", func(in *Input) { in.Ingredients[0].Quantity = ptr(0.3) }},
 		{"one servings", func(in *Input) { in.Servings = 1 }},
+		// Whether photo 7 exists is for the store to say (foreign key).
+		{"photo", func(in *Input) { in.PhotoID = ptr(int64(7)) }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

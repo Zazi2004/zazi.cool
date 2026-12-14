@@ -1,0 +1,105 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The zone only takes the focus back after the crop screen; it is not a control. */
+.field:focus,
+.field:focus-visible {
+  outline: none;
+}
+
+/* Empty zone of the design (form-clair). */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.preview,
+.sending {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The photo at its own 4:3 ratio: what the recipe page will show, framed as cropped. */
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface-2);
+}
+
+.faded {
+  opacity: 0.5;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.progressRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.progressLabel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+/* A plain bar of the design's colors, the same in every browser. */
+.progress {
+  width: 100%;
+  height: 12px;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  appearance: none;
+}
+
+.progress::-webkit-progress-bar {
+  background: var(--color-surface);
+}
+
+.progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+
+.progress::-moz-progress-bar {
+  background: var(--color-accent);
+}
+
+.percent {
+  min-width: 4ch;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

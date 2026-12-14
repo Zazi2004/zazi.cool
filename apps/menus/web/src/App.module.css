@@ -18,7 +18,20 @@
   padding-bottom: calc(49px + env(safe-area-inset-bottom));
 }
 
+/* Phone: no TabBar in the recipe form, whose save bar takes the bottom of the screen. */
+.tabsOutOfForm {
+  display: none;
+}
+
+.formMain {
+  padding-bottom: 0;
+}
+
 @media (min-width: 1000px) {
+  .tabsOutOfForm {
+    display: block;
+  }
+
   .header {
     border-bottom: var(--border-width) solid var(--color-border);
     background: var(--color-bg);

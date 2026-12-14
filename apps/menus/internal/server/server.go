@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"zazi.cool/menus/internal/images"
 	"zazi.cool/menus/internal/ratelimit"
 	"zazi.cool/menus/internal/recipe"
 )
@@ -33,6 +34,16 @@ type Store interface {
 	CreateRecipe(ctx context.Context, in recipe.Input) (recipe.Recipe, error)
 	UpdateRecipe(ctx context.Context, id int64, in recipe.Input) (recipe.Recipe, error)
 	DeleteRecipe(ctx context.Context, id int64) error
+
+	Selection(ctx context.Context) (recipe.Selection, error)
+	SelectRecipe(ctx context.Context, recipeID int64, servings *int) error
+	UnselectRecipe(ctx context.Context, recipeID int64) error
+	SetChoice(ctx context.Context, ingredientID int64, checked bool) error
+	AddExtra(ctx context.Context, label string) error
+	DeleteExtra(ctx context.Context, id int64) error
+	ClearSelection(ctx context.Context) error
+	CreatePhoto(ctx context.Context, p images.Photo) (int64, error)
+	GetPhoto(ctx context.Context, id int64, size images.Size) ([]byte, error)
 }
 
 // Authenticator checks the password and handles sessions. *auth.Manager satisfies it.
@@ -66,11 +77,14 @@ type Config struct {
 
 type handler struct {
 	cfg Config
+	// photoSlot is a semaphore of one place: a photo is processed only while holding
+	// it (see createPhoto).
+	photoSlot chan struct{}
 }
 
 // NewHandler returns the HTTP handler of the application.
 func NewHandler(cfg Config) http.Handler {
-	h := &handler{cfg: cfg}
+	h := &handler{cfg: cfg, photoSlot: make(chan struct{}, 1)}
 	loginLimiter := ratelimit.New(cfg.LoginLimit, time.Hour)
 	writeLimiter := ratelimit.New(cfg.WriteLimit, time.Minute)
 
@@ -92,6 +106,15 @@ func NewHandler(cfg Config) http.Handler {
 	mux.Handle("GET /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.getRecipe)))
 	mux.Handle("PUT /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.updateRecipe)))
 	mux.Handle("DELETE /api/recipes/{id}", h.requireSession(http.HandlerFunc(h.deleteRecipe)))
+	mux.Handle("GET /api/shopping", h.requireSession(http.HandlerFunc(h.getShoppingList)))
+	mux.Handle("DELETE /api/shopping", h.requireSession(http.HandlerFunc(h.clearSelection)))
+	mux.Handle("PUT /api/shopping/recipes/{id}", h.requireSession(http.HandlerFunc(h.selectRecipe)))
+	mux.Handle("DELETE /api/shopping/recipes/{id}", h.requireSession(http.HandlerFunc(h.unselectRecipe)))
+	mux.Handle("PUT /api/shopping/items/{id}", h.requireSession(http.HandlerFunc(h.setChoice)))
+	mux.Handle("POST /api/shopping/extras", h.requireSession(http.HandlerFunc(h.addExtra)))
+	mux.Handle("DELETE /api/shopping/extras/{id}", h.requireSession(http.HandlerFunc(h.deleteExtra)))
+	mux.Handle("POST /api/photos", h.requireSession(http.HandlerFunc(h.createPhoto)))
+	mux.Handle("GET /api/photos/{id}", h.requireSession(http.HandlerFunc(h.getPhoto)))
 	// Any other /api/ URL answers JSON, never the front: 401 without a session (so an
 	// unknown URL does not reveal which routes exist), 404 with one.
 	mux.Handle("/api/", h.requireSession(http.HandlerFunc(apiNotFound)))
