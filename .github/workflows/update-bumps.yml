@@ -1,0 +1,31 @@
+name: update-bumps
+
+# Each merge into main leaves the other open deployment PRs behind, and auto-merge never
+# updates them: bring them up to date so their checks run again and they merge.
+# Each merge triggers this again, until none is left.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  update:
+    name: update-bumps / update
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: update-bumps
+      cancel-in-progress: false
+    env:
+      HAS_BUMP_TOKEN: ${{ secrets.BUMP_TOKEN != '' }}
+      GH_TOKEN: ${{ secrets.BUMP_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.BUMP_TOKEN || secrets.GITHUB_TOKEN }}
+
+      # An update made with GITHUB_TOKEN would trigger no checks.
+      - if: env.HAS_BUMP_TOKEN == 'true'
+        run: .github/scripts/update-behind-prs.sh
