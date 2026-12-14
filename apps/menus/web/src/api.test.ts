@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, hasSession, login } from "./api";
+import { ApiError, deleteRecipe, getRecipe, hasSession, login } from "./api";
 
 function stubFetch(response: Response | Error) {
   const fetchMock = vi.fn(async () => {
@@ -56,5 +56,39 @@ describe("login", () => {
   it("reports a network failure", async () => {
     stubFetch(new TypeError("Failed to fetch"));
     await expect(login("x")).rejects.toMatchObject({ status: 0, code: "network" });
+  });
+});
+
+describe("getRecipe", () => {
+  it("asks for the stored recipe without servings", async () => {
+    const fetchMock = stubFetch(Response.json({ id: 3 }));
+    await getRecipe(3);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe("/api/recipes/3");
+  });
+
+  it("asks the server to scale the quantities (NF2)", async () => {
+    const fetchMock = stubFetch(Response.json({ id: 3 }));
+    await getRecipe(3, 6);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe("/api/recipes/3?servings=6");
+  });
+
+  it("throws 404 for an unknown recipe", async () => {
+    stubFetch(
+      Response.json(
+        { error: "not_found", message: "Cette recette n'existe pas." },
+        { status: 404 },
+      ),
+    );
+    await expect(getRecipe(9)).rejects.toMatchObject({ status: 404, code: "not_found" });
+  });
+});
+
+describe("deleteRecipe", () => {
+  it("sends DELETE and accepts 204", async () => {
+    const fetchMock = stubFetch(new Response(null, { status: 204 }));
+    await deleteRecipe(3);
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/recipes/3");
+    expect(init.method).toBe("DELETE");
   });
 });
