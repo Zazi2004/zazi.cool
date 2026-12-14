@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import ingredientGolden from "./golden/ingredient.json";
 import ingredientListGolden from "./golden/ingredient-list.json";
+import photoGolden from "./golden/photo.json";
 import recipeGolden from "./golden/recipe.json";
 import recipeListGolden from "./golden/recipe-list.json";
 import sessionGolden from "./golden/session.json";
-import type { Ingredient, Recipe, RecipeLine, RecipeSummary, Session } from "./types";
+import type { Ingredient, PhotoUpload, Recipe, RecipeLine, RecipeSummary, Session } from "./types";
 
 // JSON imports widen string literals to `string`; this maps a type to that widened shape
 // so the golden files can be checked against the real types with `satisfies`.
@@ -45,6 +46,9 @@ same<typeof recipeGolden.macros, Recipe["macros"]>(true);
 const recipeList = recipeListGolden satisfies Widen<RecipeSummary[]>;
 same<(typeof recipeListGolden)[number], RecipeSummary>(true);
 
+const photo = photoGolden satisfies Widen<PhotoUpload>;
+same<typeof photoGolden, PhotoUpload>(true);
+
 // The checks above are compile-time (tsc runs before vitest in `npm test`); these make
 // sure the files are loaded and carry what the screens rely on.
 describe("golden files", () => {
@@ -75,5 +79,9 @@ describe("golden files", () => {
   it("RecipeSummary[]", () => {
     expect(recipeList.map((r) => r.title)).toEqual(["Curry de lentilles", "Gratin dauphinois"]);
     expect(recipeList[1]?.tags).toEqual([]);
+  });
+
+  it("PhotoUpload", () => {
+    expect(photo).toEqual({ id: 1 });
   });
 });
