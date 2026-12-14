@@ -57,8 +57,24 @@ export function tabOf(route: Route): Tab | null {
 
 const changeEvent = "menus:navigate";
 
-export function navigate(to: string, options: { replace?: boolean } = {}) {
+/**
+ * Asked before every navigation inside the app; returns false to stay (the recipe form
+ * with unsaved changes asks first). The browser's back button is not covered: it
+ * cannot be intercepted reliably (T8).
+ */
+export type LeaveGuard = (to: string) => boolean;
+
+let leaveGuard: LeaveGuard | null = null;
+
+/** Installs the guard, or removes it with null. */
+export function setLeaveGuard(guard: LeaveGuard | null) {
+  leaveGuard = guard;
+}
+
+/** `force` skips the guard: leaving after a save, or after « Quitter sans enregistrer ». */
+export function navigate(to: string, options: { replace?: boolean; force?: boolean } = {}) {
   if (to === window.location.pathname) return;
+  if (!options.force && leaveGuard && !leaveGuard(to)) return;
   if (options.replace) window.history.replaceState(null, "", to);
   else window.history.pushState(null, "", to);
   window.dispatchEvent(new Event(changeEvent));

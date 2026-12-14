@@ -1,17 +1,28 @@
 // Client of the JSON API (spec §7). Errors carry the code and the French message
 // sent by the server, so screens can show `message` as is.
 
-import type { ApiErrorBody, Ingredient, Recipe, RecipeSummary, Session } from "./types";
+import type {
+  ApiErrorBody,
+  Ingredient,
+  IngredientExistsBody,
+  Recipe,
+  RecipeInput,
+  RecipeSummary,
+  Session,
+} from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  /** The JSON body of the error, for the answers that carry more than a message. */
+  readonly body: unknown;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, body: unknown = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.body = body;
   }
 }
 
@@ -35,14 +46,15 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   let code = "error";
   let message = genericMessage;
+  let payload: Partial<ApiErrorBody> | null = null;
   try {
-    const payload = (await res.json()) as Partial<ApiErrorBody>;
+    payload = (await res.json()) as Partial<ApiErrorBody>;
     code = payload.error ?? code;
     message = payload.message ?? message;
   } catch {
     // The body is not JSON (a proxy error page, for instance): keep the defaults.
   }
-  throw new ApiError(res.status, code, message);
+  throw new ApiError(res.status, code, message, payload);
 }
 
 /** Resolves to false when there is no valid session; other failures are thrown. */
@@ -66,6 +78,22 @@ export function logout(): Promise<void> {
 
 export function listIngredients(): Promise<Ingredient[]> {
   return request("GET", "/api/ingredients");
+}
+
+/**
+ * Creates an ingredient, or gives back the one that already has this name (409
+ * `ingredient_exists`, CA6): either way the caller gets an ingredient to select.
+ */
+export async function createIngredient(name: string): Promise<Ingredient> {
+  try {
+    return await request<Ingredient>("POST", "/api/ingredients", { name, pantry: false });
+  } catch (e) {
+    if (e instanceof ApiError && e.code === "ingredient_exists") {
+      const existing = (e.body as Partial<IngredientExistsBody> | null)?.ingredient;
+      if (existing) return existing;
+    }
+    throw e;
+  }
 }
 
 /** Changes only the fields given; 409 `ingredient_exists` when another ingredient has the name. */
@@ -97,4 +125,14 @@ export function getRecipe(id: number, servings?: number): Promise<Recipe> {
 
 export function deleteRecipe(id: number): Promise<void> {
   return request("DELETE", `/api/recipes/${id}`);
+}
+
+/** 422 `invalid_recipe` (message for the user), 409 `title_taken`. */
+export function createRecipe(input: RecipeInput): Promise<Recipe> {
+  return request("POST", "/api/recipes", input);
+}
+
+/** Full replacement; same errors as createRecipe, and 404 `not_found`. */
+export function updateRecipe(id: number, input: RecipeInput): Promise<Recipe> {
+  return request("PUT", `/api/recipes/${id}`, input);
 }

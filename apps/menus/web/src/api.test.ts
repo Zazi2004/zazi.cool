@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, deleteRecipe, getRecipe, hasSession, login } from "./api";
+import {
+  ApiError,
+  createIngredient,
+  deleteRecipe,
+  getRecipe,
+  hasSession,
+  login,
+  updateRecipe,
+} from "./api";
 
 function stubFetch(response: Response | Error) {
   const fetchMock = vi.fn(async () => {
@@ -90,5 +98,61 @@ describe("deleteRecipe", () => {
     const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(path).toBe("/api/recipes/3");
     expect(init.method).toBe("DELETE");
+  });
+});
+
+describe("createIngredient", () => {
+  it("returns the created ingredient, not in the pantry", async () => {
+    const created = { id: 7, name: "lait de coco", pantry: false, usedBy: 0 };
+    const fetchMock = stubFetch(Response.json(created, { status: 201 }));
+    expect(await createIngredient("lait de coco")).toEqual(created);
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.body).toBe(JSON.stringify({ name: "lait de coco", pantry: false }));
+  });
+
+  // CA6: creating « Oignon » while « oignon » exists selects the existing one.
+  it("CA6: returns the existing ingredient on 409", async () => {
+    const existing = { id: 2, name: "oignon", pantry: false, usedBy: 3 };
+    stubFetch(
+      Response.json(
+        {
+          error: "ingredient_exists",
+          message: "Cet ingrédient existe déjà.",
+          ingredient: existing,
+        },
+        { status: 409 },
+      ),
+    );
+    expect(await createIngredient("Oignon")).toEqual(existing);
+  });
+
+  it("throws the other errors", async () => {
+    stubFetch(
+      Response.json({ error: "invalid_ingredient", message: "Nom trop long." }, { status: 422 }),
+    );
+    await expect(createIngredient("x")).rejects.toMatchObject({
+      status: 422,
+      message: "Nom trop long.",
+    });
+  });
+});
+
+describe("updateRecipe", () => {
+  it("sends the whole recipe with PUT", async () => {
+    const fetchMock = stubFetch(Response.json({ id: 3 }));
+    const input = {
+      title: "Curry",
+      servings: 4,
+      tags: [],
+      photoId: null,
+      ingredients: [],
+      steps: [],
+      macros: { kcal: null, protein: null, carbs: null, fat: null },
+    };
+    await updateRecipe(3, input);
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/recipes/3");
+    expect(init.method).toBe("PUT");
+    expect(init.body).toBe(JSON.stringify(input));
   });
 });
