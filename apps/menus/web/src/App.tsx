@@ -6,6 +6,7 @@ import { TabBar } from "./components/TabBar";
 import { followLink, matchRoute, navigate, tabOf, usePath, type Route } from "./router";
 import { IngredientsScreen } from "./screens/IngredientsScreen";
 import { LoginScreen } from "./screens/LoginScreen";
+import { RecipeScreen } from "./screens/RecipeScreen";
 import { RecipesScreen } from "./screens/RecipesScreen";
 import { NotFoundScreen, PlaceholderScreen } from "./screens/PlaceholderScreen";
 import icon from "./assets/menus-icon.svg";
@@ -88,7 +89,8 @@ function Screen({ route, onSignOut }: { route: Route; onSignOut: () => void }) {
     case "recipeNew":
       return <PlaceholderScreen title="Nouvelle recette" />;
     case "recipe":
-      return <PlaceholderScreen title="Recette" />;
+      // The key resets the screen when going from one recipe to another.
+      return <RecipeScreen key={route.id} id={route.id} />;
     case "recipeEdit":
       return <PlaceholderScreen title="Modifier la recette" />;
     case "shopping":
