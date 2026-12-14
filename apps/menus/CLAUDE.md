@@ -511,9 +511,11 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   ralenti), « Annuler l'envoi », erreur puis « Réessayer l'envoi », fichier illisible,
   remplacement (ancienne photo supprimée en base), retrait, abandon après envoi (recette
   inchangée, photo orpheline), zoom au clavier, Échap, aucune violation de CSP
-  (`securitypolicyviolation`). **Non vérifié sur un iPhone ni le simulateur iOS** (pas
-  d'Xcode sur la machine) : CA4b reste à confirmer sur l'appareil (orientation, HEIC,
-  pincement).
+  (`securitypolicyviolation`). **Vérifié dans Safari du simulateur iOS** (iPhone 18 Pro) :
+  le champ propose Photothèque, Prendre une photo et Choisir le fichier ; photo à
+  orientation EXIF 6 choisie dans la photothèque → recadrage droit, pincement et
+  glissement au doigt, fiche = zone cadrée, carte = son centre. Pas encore refait sur un
+  vrai iPhone avec une photo HEIC de l'appareil photo.
 
 ## Sélection et courses (API, T11)
 

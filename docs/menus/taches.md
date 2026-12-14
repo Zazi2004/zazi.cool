@@ -878,10 +878,11 @@ Spec §4 « photo », §5 « Formulaire recette » (photo), NF3, NF7, F2, CA4b, 
 ### Critères de fin
 - [x] Test Vitest des calculs purs (dimensions de sortie pour des zones 4:3 de toutes
       tailles, jamais plus de 1 600 × 1 200, ratio respecté à 1 % près).
-- [ ] Manuel `CA4b` **sur un iPhone** (ou simulateur iOS) : photo portrait → recadrage dans le
+- [x] Manuel `CA4b` **sur un iPhone** (ou simulateur iOS) : photo portrait → recadrage dans le
       bon sens ; après validation, la fiche affiche exactement la zone cadrée et la carte
-      son centre en carré. *(Vérifié dans Chrome avec une photo à orientation EXIF 6 ; pas
-      d'Xcode sur la machine de développement : reste à faire sur l'iPhone.)*
+      son centre en carré. *(Vérifié dans Safari du simulateur iOS — iPhone 18 Pro — avec
+      une photo à orientation EXIF 6 choisie dans la photothèque, et dans Chrome ; reste à
+      refaire sur un vrai iPhone avec une photo de l'appareil photo.)*
 - [x] Manuel : ajout, remplacement, retrait, abandon du formulaire après envoi ; barre de
       progression visible ; recadrage au clavier (curseur, Échap) ; aucune violation de CSP.
 - [x] `apps/menus/CLAUDE.md` : section « Photos (front) » (CSP de `react-easy-crop`,
