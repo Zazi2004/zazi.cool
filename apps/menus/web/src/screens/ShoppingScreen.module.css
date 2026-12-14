@@ -1,0 +1,284 @@
+.screen {
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-5) var(--space-8);
+}
+
+/* Phone: room for the action bar fixed above the TabBar (message, two buttons, link). */
+.withActions {
+  padding-bottom: 260px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-black);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-title);
+}
+
+/* « Nouvelle liste »: a discreet link-like button at the top (DESIGN « Courses »). */
+.newList {
+  min-height: var(--hit-target);
+  padding: 0 var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.error,
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-5);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionTitle {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: var(--font-weight-black);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hint {
+  margin-top: -6px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  line-height: var(--line-height-body);
+}
+
+.recipes,
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipes {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.recipe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.recipeTitle {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+
+.item,
+.extra {
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.extra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+}
+
+/* A free item is always exported: its square is drawn checked, with no checkbox. */
+.extraBox {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.extraLabel {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+
+.extraForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.extraRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.extraInput {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+}
+
+.extraInput::placeholder {
+  color: var(--color-disabled-text);
+}
+
+.extraInput[aria-invalid="true"] {
+  border-width: var(--border-width-focus);
+}
+
+.extraAdd {
+  width: 48px;
+  height: 48px;
+}
+
+/* Phone: the actions are fixed above the TabBar (DESIGN « courses-clair »). */
+.actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(49px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  border-top: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.send {
+  min-height: 52px;
+}
+
+.nothing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+
+.nothing svg {
+  flex: none;
+}
+
+.shortcut {
+  align-self: center;
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Empty selection (DESIGN « courses-vide »). */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-width: 480px;
+  padding-top: 48px;
+}
+
+.emptyTitle {
+  font-size: 28px;
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-tight);
+}
+
+.emptyText {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-body);
+}
+
+.choose {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 18px;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-highlight);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-on-highlight);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+  text-decoration: none;
+}
+
+/* Computer: one column of 720 px, as Ingrédients; the actions stick to the bottom of
+   the window under the list. */
+@media (min-width: 1000px) {
+  .screen {
+    max-width: 720px;
+    padding: var(--space-8) 0 var(--space-10);
+  }
+
+  .withActions {
+    padding-bottom: 0;
+  }
+
+  .title {
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .actions {
+    position: sticky;
+    bottom: 0;
+    margin-top: var(--space-6);
+    padding: var(--space-4) 0 var(--space-6);
+  }
+}

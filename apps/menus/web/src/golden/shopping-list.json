@@ -1,0 +1,61 @@
+{
+  "recipes": [
+    {
+      "recipeId": 1,
+      "title": "Curry de lentilles",
+      "servings": 4
+    },
+    {
+      "recipeId": 2,
+      "title": "Riz cantonais",
+      "servings": 4
+    }
+  ],
+  "toBuy": [
+    {
+      "ingredientId": 1,
+      "name": "Lentilles corail",
+      "pantry": false,
+      "display": "200 g",
+      "checked": true
+    },
+    {
+      "ingredientId": 2,
+      "name": "Oignon",
+      "pantry": false,
+      "display": "3 pièces",
+      "checked": true
+    },
+    {
+      "ingredientId": 5,
+      "name": "Riz",
+      "pantry": false,
+      "display": "300 g",
+      "checked": false
+    }
+  ],
+  "pantry": [
+    {
+      "ingredientId": 3,
+      "name": "Curry",
+      "pantry": true,
+      "display": "1 c. à soupe",
+      "checked": false
+    },
+    {
+      "ingredientId": 4,
+      "name": "Sel",
+      "pantry": true,
+      "display": "",
+      "checked": true
+    }
+  ],
+  "extras": [
+    {
+      "id": 1,
+      "label": "Papier toilette"
+    }
+  ],
+  "exportText": "Lentilles corail — 200 g\nOignon — 3 pièces\nSel\nPapier toilette",
+  "shortcutUrl": "shortcuts://run-shortcut?name=Courses%20zazi\u0026input=text\u0026text=Lentilles%20corail%20%E2%80%94%20200%20g%0AOignon%20%E2%80%94%203%20pi%C3%A8ces%0ASel%0APapier%20toilette"
+}
