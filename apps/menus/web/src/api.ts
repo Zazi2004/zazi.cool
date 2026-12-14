@@ -1,7 +1,7 @@
 // Client of the JSON API (spec §7). Errors carry the code and the French message
 // sent by the server, so screens can show `message` as is.
 
-import type { ApiErrorBody, Ingredient, Session } from "./types";
+import type { ApiErrorBody, Ingredient, RecipeSummary, Session } from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -79,4 +79,9 @@ export function updateIngredient(
 /** 409 `ingredient_in_use` when a recipe uses it. */
 export function deleteIngredient(id: number): Promise<void> {
   return request("DELETE", `/api/ingredients/${id}`);
+}
+
+/** Every recipe, sorted by title key; the grid filters it on the front (spec §5). */
+export function listRecipes(): Promise<RecipeSummary[]> {
+  return request("GET", "/api/recipes");
 }
