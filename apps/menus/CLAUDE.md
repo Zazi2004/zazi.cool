@@ -17,7 +17,7 @@ Privé (un seul utilisateur), mobile d'abord, utilisable sur ordinateur.
 - **Tâches** : [`docs/menus/taches.md`](../../docs/menus/taches.md) (T1 à T15, une branche et une
   PR chacune). Chaque tâche ajoute ci-dessous une section courte.
 
-**Statut : développement** (T1 à T9 et T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
+**Statut : développement** (T1 à T11 faits). L'app n'est déployée qu'une fois la v1 complète (T15).
 
 Ossature reprise de `habits` : Go est une API JSON sous `/api/` et sert aussi `GET /healthz`
 (liveness, sans base), `GET /readyz` (base jointe) et `GET /version` (SHA git) ; le front
@@ -52,8 +52,9 @@ Mot de passe local : `menus-dev-password`.
   migrations), `migrations/` (SQL embarqué, appliqué au démarrage et par `menus migrate`).
   `internal/recipe` porte les règles métier (fonctions pures).
 - Côté Go : bibliothèque standard, `pgx` et `golang.org/x/crypto`. Côté front : `react`,
-  `react-dom`, `@fontsource/bricolage-grotesque` (NF8) et l'outillage ; `react-easy-crop`
-  arrive en T10 (NF7). Toute autre dépendance demande l'accord de Noah.
+  `react-dom`, `@fontsource/bricolage-grotesque` (NF8), `react-easy-crop` (NF7, T10 ; il
+  tire `normalize-wheel`, sans autre dépendance) et l'outillage. Toute autre dépendance
+  demande l'accord de Noah.
 - **Copies de sécurité** (NF1) : `internal/auth`, `internal/ratelimit` et
   `internal/server/auth.go` sont copiés de `habits` (eux-mêmes issus de `home` et `linktree`).
   Leur en-tête le rappelle : un correctif de sécurité se reporte dans toutes les copies.
@@ -112,8 +113,8 @@ Mot de passe local : `menus-dev-password`.
   `unauthorized` (CA14) ; avec session, une URL inconnue répond `404` JSON. Erreurs :
   `{"error": code, "message": texte FR}`.
 - **Middlewares** (`internal/server/server.go`, dans l'ordre) : en-têtes de sécurité (CSP
-  `pageCSP` identique à `habits`, `no-store`, HSTS si `https://`), contrôle `Sec-Fetch-Site` /
-  `Origin` des requêtes non `GET` (`403`), **limitation des écritures** (`limitWrites` : toute
+  `pageCSP` de `habits`, plus `blob:` dans `img-src` depuis T10 ; `no-store`, HSTS si
+  `https://`), contrôle `Sec-Fetch-Site` / `Origin` des requêtes non `GET` (`403`), **limitation des écritures** (`limitWrites` : toute
   requête `/api/` non `GET` sauf `login`, `RATE_LIMIT_WRITES` par IP et par minute, `429`
   `too_many_requests` ; les lectures ne comptent pas), corps JSON obligatoire (`415`).
 - **Taille des corps (NF4)** : `decodeJSON(w, r, &v, limit)` ; `maxBody` = 64 Kio pour toutes
@@ -285,9 +286,9 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   étiquettes »). Les puces actives sont gardées dans l'ordre de la liste.
 - **Composants** : `Chip` (filtre, `aria-pressed`, jaune si actif ; la variante supprimable
   viendra en T8), `RecipeImage` (aplat 4:3 + initiale, `role="img"` « {Titre}, sans photo » ;
-  prop `photoId` prévue, la photo s'affiche en T10), `RecipeCard` (image + titre en lien vers
-  `/recipes/{id}`, le lien couvre toute la carte par un `::after` ; le bouton +/✓ viendra en
-  T12, au-dessus de ce lien). `followLink` (`router.ts`) gère le clic d'un lien interne
+  la photo depuis T10), `RecipeCard` (image + titre en lien vers `/recipes/{id}`, le lien
+  couvre toute la carte par un `::after` ; le bouton +/✓ viendra en T12, au-dessus de ce
+  lien). `followLink` (`router.ts`) gère le clic d'un lien interne
   (laisse au navigateur un clic avec modificateur).
 - **Aplat** (`lib/aplatColor.ts`) : code de DESIGN §2 ; palette et blanc de l'initiale
   (`APLAT_TEXT`) ne vivent que là. La couleur passe par `style.setProperty("--aplat", …)`
@@ -305,7 +306,7 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
 
 - **Écran** (`screens/RecipeScreen.tsx`, route `/recipes/{id}`, `key` = id dans `App.tsx`) :
   charge `GET /api/recipes/{id}` ; `404` → « Recette introuvable » et lien vers Recettes ;
-  autre échec → `ErrorBanner`. Image (aplat jusqu'à T10), titre, étiquettes (`TagList`),
+  autre échec → `ErrorBanner`. Image (photo `full` ou aplat), titre, étiquettes (`TagList`),
   `Stepper` des portions (1–50), ingrédients, étapes numérotées (« Étape N : » masqué pour
   les lecteurs d'écran), « Macros par portion » si au moins une valeur, « Modifier »
   (`/recipes/{id}/edit`) et « Supprimer ». Sections sans contenu masquées.
@@ -344,7 +345,7 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
 - **Écran** (`screens/RecipeFormScreen.tsx`, routes `/recipes/new` et `/recipes/{id}/edit`,
   `key` dans `App.tsx`) : charge en parallèle `GET /api/ingredients`, `GET /api/recipes`
   (étiquettes connues, `allTags`) et, en modification, la recette (`404` → message et lien
-  vers Recettes). `TopBar` (« Annuler », titre), emplacement photo inactif (T10), Titre,
+  vers Recettes). `TopBar` (« Annuler », titre), `PhotoField` (T10), Titre,
   `Stepper` des portions, `TagField`, ingrédients (`IngredientRowEditor` + feuille), étapes
   (`StepEditor`), macros repliées (`aria-expanded` ; dépliées si la recette en a déjà),
   barre « Enregistrer » fixe avec la safe area. Sur téléphone, la `TabBar` est masquée dans
@@ -439,6 +440,80 @@ Paquet `internal/recipe` (fonctions pures, ni HTTP ni SQL) : `key.go`, `unit.go`
   du serveur (CA4, CA4b, erreurs, cache, session, débit, sémaphore sur un faux ; CA5 de bout
   en bout sur le vrai store) ; `store/photos_test.go` (CA5 : remplacement, retrait,
   suppression, purge 25 h / 23 h / rattachée).
+
+## Photos (front, T10)
+
+- **Parcours** (`components/PhotoField.tsx`, en haut du formulaire) : zone vide « Prendre ou
+  choisir une photo » / « Appareil photo ou photothèque » → `<input type="file"
+  accept="image/*" hidden>` **sans `capture`** → `CropScreen` → « Valider » ferme le
+  recadrage et envoie aussitôt : aperçu pâli, `<progress>` et pourcentage, « Annuler
+  l'envoi » ; puis aperçu 4:3 avec « Remplacer » (relance choix et recadrage) et « Retirer »
+  (`photoId` à `null`). Échec : `ErrorBanner` (message du serveur pour un `4xx`, sinon
+  message réseau), photo précédente gardée, « Réessayer l'envoi » renvoie le même JPEG.
+  Fichier illisible → « Impossible de lire cette image. Choisis une autre photo. ». Le
+  `photoId` reçu n'est enregistré qu'avec la recette ; une photo envoyée puis abandonnée est
+  purgée par le serveur au bout de 24 h. L'aperçu d'un envoi réussi est le JPEG local (URL
+  `blob:`), sans nouveau téléchargement.
+- **Formulaire** (`RecipeFormScreen`) : `photoId` hors de `RecipeForm` (il vient de l'envoi,
+  pas de la saisie), passé à `toInput(form, photoId)`. Un `photoId` différent de celui chargé,
+  ou un envoi en cours, compte comme une modification (feuille « Quitter »). « Enregistrer »
+  est désactivé pendant un envoi et affiche « Envoi de la photo… ».
+- **Recadrage** (`components/CropScreen.tsx`, DESIGN §5 bis) : `<dialog>` natif ouvert par
+  `showModal()` (fond inerte, focus piégé, Échap → `cancel` intercepté = « Annuler »), titre
+  masqué « Recadrer la photo », fond `#000` et cadre blanc dans les deux thèmes (seules
+  couleurs en dur hors `tokens.css` avec l'icône), extérieur en `--color-scrim`, pas de
+  `TabBar`. Cadre (`frameSize`) : largeur de la place moins `--space-4` de chaque côté,
+  réduit si la hauteur manque (téléphone en paysage, ordinateur). **Zoom minimal**
+  (`coverZoom`) : `react-easy-crop` affiche l'image en `contain` à zoom 1 ; le minimum est
+  le zoom où elle couvre le cadre, le maximum 5 fois plus. Curseur `<input type="range">`
+  « Zoom » (focus initial), molette, pincement ; le cadre (`role="group"`) déplace la photo
+  aux flèches. « Valider » reste désactivé tant que la bibliothèque n'a pas donné la zone
+  (`onCropComplete`). Fondu d'ouverture coupé par `prefers-reduced-motion`. Après
+  « Annuler » ou Échap, le focus revient au bouton qui a ouvert le recadrage.
+- **CSP** : `react-easy-crop` injecte par défaut une balise `<style>`, refusée par
+  `style-src 'self'` : `disableAutomaticStylesInjection` et import de
+  `react-easy-crop/react-easy-crop.css` dans `CropScreen.tsx` (émis dans le CSS du build) ;
+  nos classes passent devant par une spécificité plus forte (`.stage .frame`). Ses
+  `transform` passent par le `style` de React (CSSOM), permis. L'image à recadrer est une URL
+  `blob:` (`URL.createObjectURL`) : **`img-src` gagne `blob:`** dans `pageCSP`
+  (`internal/server/auth.go`, seul écart avec `habits` ; seules les pages de l'app peuvent
+  créer une telle URL). Une URL `data:` aurait copié la photo entière en mémoire.
+- **Orientation (CA4b)** : la photo est chargée dans un `<img>` (`loadImage`, `decode()`),
+  qui applique l'orientation EXIF (`image-orientation: from-image`, défaut des navigateurs
+  actuels, pour l'affichage, `naturalWidth` et `drawImage`) ; jamais de lecture des octets.
+  Safari décode aussi le HEIC ainsi ; la sortie est toujours du JPEG.
+- **Canvas** (`lib/cropImage.ts`) : `cropToJpeg` dessine **seulement la zone recadrée**
+  (`croppedAreaPixels`) dans un canvas de `outputSize` (jamais l'image entière : Safari
+  limite un canvas à environ 16 Mpx), `imageSmoothingQuality = "high"`, puis
+  `toBlob("image/jpeg", 0.9)`. `outputSize` : largeur multiple de 4 bornée par 1 600, la
+  zone et `hauteur × 4/3`, hauteur = largeur × 3/4 : 4:3 exact, sans agrandissement
+  (1 599 × 1 200 → 1 596 × 1 197).
+- **Envoi** (`lib/upload.ts`) : `XMLHttpRequest` (seul à remonter la progression d'un envoi,
+  `upload.onprogress`), champ `file`, `photo.jpg`. Erreurs : `errorFrom(status, texte)`
+  partagé avec `api.ts` (code et message du serveur : `413`, `415`, `422`, `401`…) ; `413`
+  sans JSON (proxy) → « Photo trop lourde : 10 Mo au plus. » ; réseau → `ApiError` 0 ;
+  `AbortSignal` → code `aborted` (aussi quand le navigateur ne déclenche pas `abort`).
+  Quitter le formulaire annule un envoi en cours.
+- **Affichage** (`RecipeImage`, prop `size`) : `card` dans la grille (carré central de
+  480 px, montré en 4:3 `object-fit: cover`, donc son centre ; `loading="lazy"`), `full` sur
+  la fiche ; `alt` = titre. Une photo qui ne charge pas retombe sur l'aplat. Les photos sont
+  servies `immutable` : un identifiant supprimé reste visible depuis le cache du navigateur,
+  ce qui est sans effet puisque l'identifiant change à chaque photo.
+- **Aperçu du formulaire** en 4:3 (et non 16:10 comme la maquette `form-sombre`) : il montre
+  exactement la zone cadrée, celle de la fiche. La zone vide garde le 16:10 de `form-clair`.
+- **Tests** : `lib/cropImage.test.ts` (`outputSize` pour des zones 4:3 de 4 à 8 000 px :
+  ≤ 1 600 × 1 200, ratio à 1 % près, jamais d'agrandissement ; `frameSize`, `coverZoom`),
+  `lib/upload.test.ts` (faux `XMLHttpRequest` : champ `file`, progression, `413`, `415`,
+  `422`, `401`, `413` sans JSON, réseau, annulation). Vérifié à la main dans Chrome (390 et
+  1 280 px, clair et sombre) : photo stockée en paysage avec orientation EXIF 6 → recadrage
+  droit, fiche = zone cadrée (560 × 420, sans agrandissement), carte = son centre
+  (420 × 420) ; photo de 4 000 × 3 000 → JPEG de 1 600 × 1 200 envoyé ; progression (envoi
+  ralenti), « Annuler l'envoi », erreur puis « Réessayer l'envoi », fichier illisible,
+  remplacement (ancienne photo supprimée en base), retrait, abandon après envoi (recette
+  inchangée, photo orpheline), zoom au clavier, Échap, aucune violation de CSP
+  (`securitypolicyviolation`). **Non vérifié sur un iPhone ni le simulateur iOS** (pas
+  d'Xcode sur la machine) : CA4b reste à confirmer sur l'appareil (orientation, HEIC,
+  pincement).
 
 ## Sélection et courses (API, T11)
 
