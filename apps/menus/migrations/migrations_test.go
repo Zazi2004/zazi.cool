@@ -83,3 +83,49 @@ func TestRecipeConstraints(t *testing.T) {
 		t.Errorf("delete a freed ingredient: %v", err)
 	}
 }
+
+// The selection of 004_selection.sql: servings bounded, rows removed with their recipe
+// (CA3) or ingredient, labels bounded.
+func TestSelectionConstraints(t *testing.T) {
+	ctx := context.Background()
+	pool := dbtest.New(t)
+	if err := migrate.Up(ctx, pool, migrations.FS); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+	setup := []string{
+		`INSERT INTO ingredients (id, name, name_key) VALUES (1, 'Riz', 'riz')`,
+		`INSERT INTO recipes (id, title, title_key, servings) VALUES (1, 'Riz cantonais', 'riz cantonais', 2)`,
+		`INSERT INTO selection_recipes (recipe_id, servings) VALUES (1, 4)`,
+		`INSERT INTO selection_choices (ingredient_id, checked) VALUES (1, false)`,
+	}
+	for _, q := range setup {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	for _, q := range []string{
+		`UPDATE selection_recipes SET servings = 0`,
+		`UPDATE selection_recipes SET servings = 51`,
+		`INSERT INTO selection_extras (label) VALUES ('')`,
+		`INSERT INTO selection_extras (label) VALUES (repeat('a', 81))`,
+	} {
+		if _, err := pool.Exec(ctx, q); err == nil {
+			t.Errorf("%s: accepted, want a constraint error", q)
+		}
+	}
+
+	for _, q := range []string{`DELETE FROM recipes`, `DELETE FROM ingredients`} {
+		if _, err := pool.Exec(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	var left int
+	err := pool.QueryRow(ctx,
+		`SELECT (SELECT count(*) FROM selection_recipes) + (SELECT count(*) FROM selection_choices)`).Scan(&left)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if left != 0 {
+		t.Errorf("%d selection rows left after deleting the recipe and the ingredient, want 0", left)
+	}
+}
