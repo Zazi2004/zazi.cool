@@ -1,0 +1,41 @@
+.intro,
+.fallback {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+.number {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+}
+
+.fallback {
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-hairline);
+}
